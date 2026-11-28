@@ -1,0 +1,37 @@
+# ============ 私人数据 / 备份文件（不进仓库）============
+*备份*.json
+*.bak
+*.backup
+*.sqlite
+*.db
+
+# 打包产物（随时可重新生成）
+*.zip
+
+# ============ 凭据 / 密钥（绝对不进仓库）============
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets*
+*credential*
+*token*
+id_rsa*
+id_ed25519*
+
+# ============ 系统与编辑器垃圾 ============
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+~$*
+*.log
+.vscode/
+.idea/
+
+# ============ 临时截图 / 草稿 ============
+shot*.png
+_screenshot*.png

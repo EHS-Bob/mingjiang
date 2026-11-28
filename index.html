@@ -2293,7 +2293,8 @@ if(!store.settings.tipsSeen){/* 提示卡片由首页渲染 */}
 })();
 </script>
 <script>
-/* 可安装版：注册 Service Worker（http/https 下生效；本地 file:// 打开时自动跳过） */
+/* Installable build: register the Service Worker.
+   Enable only on https or localhost; file:// has no service worker support. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').catch(function () {});

@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>名将之路 · 我的作业计划本</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="名将之路">
+<meta name="theme-color" content="#f0f2ef">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='11' fill='%237a241a'/><rect x='4.5' y='4.5' width='55' height='55' rx='8' fill='none' stroke='%23c59a49' stroke-width='2.4'/><rect x='9' y='9' width='46' height='46' rx='5' fill='none' stroke='%23c59a49' stroke-width='1' opacity='.55'/><text x='32' y='46' font-size='33' text-anchor='middle' fill='%23ecd08a' font-family='serif' font-weight='bold'>%E5%B0%86</text></svg>">
+<style>
+/* ===== 设计令牌 ===== */
+:root{
+  --paper:#f0f2ef;
+  --surface:#ffffff;
+  --ink:#22303b;
+  --ink2:#5d6b74;
+  --ink3:#8a959c;
+  --line:#e2e6e2;
+  --blue:#3d6b9e;
+  --blue-soft:#e4edf6;
+  --mint:#5f9a84;
+  --mint-soft:#e3f0ea;
+  --amber:#b9803e;
+  --amber-soft:#f7ecdd;
+  --neutral-soft:#edf0ef;
+  --r-card:16px;
+  --r-btn:12px;
+  --shadow:0 1px 2px rgba(34,48,59,.05), 0 8px 22px rgba(34,48,59,.055);
+  --maxw:960px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* 纸张底纹：极淡的方格，像作业本的纸 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(61,107,158,.045) 1px, transparent 1px);
+  background-size:100% 28px;
+}
+button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--ink)}
+h1,h2,h3,p{margin:0}
+
+/* ===== 框架 ===== */
+.app{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 14px}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 2px 12px;
+  background:linear-gradient(var(--paper) 76%, rgba(240,242,239,0));
+}
+.brand{display:flex;align-items:center;gap:9px}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.brand-txt{font-size:17px;font-weight:700;letter-spacing:.02em}
+.brand-sub{font-size:12px;color:var(--ink3);margin-top:-2px}
+.savedot{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:5px}
+.savedot i{width:6px;height:6px;border-radius:50%;background:var(--mint);display:block}
+
+/* ===== 日期条 ===== */
+.datebar{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.navbtn{
+  width:44px;height:44px;flex:0 0 auto;border-radius:12px;background:var(--surface);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  color:var(--ink2);font-size:20px;line-height:1;
+}
+.navbtn:active{background:var(--neutral-soft)}
+.dateinfo{flex:1 1 auto;min-width:0;text-align:center}
+.dateinfo strong{display:block;font-size:19px;font-weight:700}
+.dateinfo span{font-size:12.5px;color:var(--ink3)}
+.datebadge{
+  display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;
+  background:var(--blue-soft);color:var(--blue);font-size:11.5px;vertical-align:2px;font-weight:600;
+}
+
+/* ===== 纸页容器 ===== */
+.sheet{
+  background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);
+  border:1px solid rgba(226,230,226,.9);
+  padding:16px;position:relative;
+}
+.home-sheet{display:grid;grid-template-columns:1fr;gap:18px}
+.col-side{order:-1;min-width:0}
+.col-main{min-width:0}
+@media (min-width:900px){
+  .home-sheet{grid-template-columns:1fr 330px;gap:24px;padding:22px}
+  .col-side{order:0;border-left:1px solid var(--line);padding-left:24px}
+}
+
+/* ===== 时间尺（标志元素） ===== */
+.ruler-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ruler-title{font-size:13.5px;font-weight:600;color:var(--ink2)}
+.ruler-total{font-size:13px;color:var(--blue);font-weight:600;font-variant-numeric:tabular-nums}
+.ruler{display:flex;gap:3px;height:52px;border-radius:10px;overflow:hidden;background:var(--neutral-soft)}
+.seg{
+  flex-basis:0;min-width:0;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;color:rgba(34,48,59,.86);font-weight:600;letter-spacing:.02em;
+  padding:0 4px;overflow:hidden;white-space:nowrap;
+}
+.seg.is-dim{opacity:.42}
+.ruler-empty{
+  display:flex;align-items:center;justify-content:center;width:100%;
+  font-size:13px;color:var(--ink3);background:var(--neutral-soft);border-radius:10px;height:52px;
+}
+.ruler-legend{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px}
+.lg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);min-width:0}
+.lg i{width:8px;height:8px;border-radius:2px;flex:0 0 auto;display:block}
+.lg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== 统计 ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.stat{background:var(--neutral-soft);border-radius:12px;padding:10px 10px 9px}
+.stat b{display:block;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat b small{font-size:11px;font-weight:600;color:var(--ink2);margin-left:2px}
+.stat span{font-size:11.5px;color:var(--ink3);display:block;margin-top:2px}
+
+/* ===== 任务列表 ===== */
+.list-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+.list-head h2{font-size:14px;font-weight:600;color:var(--ink2)}
+.list-head span{font-size:12.5px;color:var(--ink3)}
+.tasks{margin-top:6px}
+.task{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 0 13px;border-bottom:1px solid var(--line);
+}
+.task:last-child{border-bottom:0;padding-bottom:4px}
+.task-body{flex:1 1 auto;min-width:0}
+.task-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{
+  display:inline-block;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:700;color:#2b3a44;
+  background:var(--neutral-soft);max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.pill{font-size:11.5px;padding:2px 7px;border-radius:6px;font-weight:600;color:var(--ink2);background:var(--neutral-soft)}
+.pill.doing{background:var(--mint-soft);color:var(--mint)}
+.pill.done{background:var(--mint-soft);color:var(--mint)}
+.pill.late{background:var(--amber-soft);color:var(--amber)}
+.task-desc{font-size:16px;font-weight:500;margin-top:6px;line-height:1.4;word-break:break-word}
+.task-desc.is-empty{color:var(--ink3);font-weight:400;font-size:14.5px}
+.task-meta{font-size:12.5px;color:var(--ink3);margin-top:5px;font-variant-numeric:tabular-nums}
+.task-meta em{font-style:normal;color:var(--amber)}
+.task-meta i{font-style:normal;color:var(--mint)}
+.task-cta{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding-top:2px}
+.mainbtn{
+  height:42px;padding:0 14px;border-radius:11px;background:var(--blue);color:#fff;
+  font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.mainbtn:active{background:#345b87}
+.morebtn{
+  width:42px;height:42px;border-radius:11px;background:var(--neutral-soft);color:var(--ink2);
+  display:flex;align-items:center;justify-content:center;font-size:18px;letter-spacing:1px;
+}
+.morebtn:active{background:#e2e6e5}
+.task.is-done .task-desc{color:var(--ink2)}
+.task.is-done .mainbtn{background:var(--neutral-soft);color:var(--ink2)}
+.empty{padding:22px 4px 10px;text-align:center}
+.empty p{font-size:14px;color:var(--ink3);line-height:1.7}
+
+.addbtn{
+  width:100%;height:54px;margin-top:14px;border-radius:14px;
+  background:var(--surface);border:1.5px dashed #c9d2d7;color:var(--blue);
+  font-size:15.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.addbtn:active{background:var(--blue-soft);border-color:var(--blue)}
+.foothint{font-size:12.5px;color:var(--ink3);text-align:center;margin:12px 4px 0;line-height:1.65}
+
+/* ===== 首次使用提示 ===== */
+.tips{margin-top:14px;background:var(--surface);border-radius:var(--r-card);border:1px solid var(--line);padding:16px;box-shadow:var(--shadow)}
+.tips h3{font-size:15px;font-weight:700;margin-bottom:10px}
+.tips li{list-style:none;font-size:14px;color:var(--ink2);line-height:1.75;display:flex;gap:9px;align-items:flex-start}
+.tips li b{color:var(--ink);font-weight:600}
+.tips ul{margin:0;padding:0}
+.tips .dot{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:9px}
+.tips-ok{width:100%;height:46px;margin-top:14px;border-radius:12px;background:var(--neutral-soft);font-weight:600;color:var(--ink2);font-size:14.5px}
+
+/* ===== 周复盘 ===== */
+.weekhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.weekhead h2{font-size:15px;font-weight:700}
+.weekhead span{font-size:12.5px;color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--neutral-soft);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi b small{font-size:11.5px;color:var(--ink2);font-weight:600;margin-left:2px}
+.kpi span{font-size:12px;color:var(--ink3)}
+.sectitle{font-size:14px;font-weight:700;margin:22px 0 4px}
+.sectitle + .secnote{font-size:12.5px;color:var(--ink3);margin-bottom:14px}
+.legend{display:flex;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.legend div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2)}
+.legend i{width:14px;height:6px;border-radius:3px;display:block}
+.brow{padding:11px 0;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.brow-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.brow-name{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow-num{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.brow-num em{font-style:normal;color:var(--amber);font-weight:600}
+.track{height:7px;border-radius:4px;background:var(--neutral-soft);overflow:hidden;margin-bottom:4px}
+.track div{height:100%;border-radius:4px}
+.track.est div{background:#9dbdda}
+.track.act div{background:#cfa269}
+.reflect{margin-top:16px}
+.reflect textarea{
+  width:100%;min-height:96px;border-radius:12px;border:1px solid var(--line);
+  padding:12px;line-height:1.65;resize:vertical;background:#fbfcfa;
+}
+.reflect textarea:focus{outline:2px solid var(--blue-soft);border-color:#b9cdde}
+.r-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btn{
+  height:46px;padding:0 16px;border-radius:12px;font-size:14.5px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:active{background:#345b87}
+.btn.plain{background:var(--neutral-soft);color:var(--ink2)}
+.btn.plain:active{background:#e5e9e7}
+.btn.warn{background:var(--amber-soft);color:var(--amber)}
+.btn.warn:active{background:#f2e0c9}
+.btn.full{width:100%}
+.nodata{padding:26px 8px;text-align:center;font-size:14px;color:var(--ink3);line-height:1.8}
+
+/* ===== 设置 ===== */
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow .lab{min-width:0}
+.setrow .lab b{display:block;font-size:15px;font-weight:600}
+.setrow .lab span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px;line-height:1.5}
+.stepper{display:flex;align-items:center;gap:2px;flex:0 0 auto;background:var(--neutral-soft);border-radius:12px;padding:3px}
+.stepper button{width:40px;height:40px;border-radius:10px;font-size:19px;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.stepper button:active{background:#dfe4e2}
+.stepper b{min-width:56px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;font-weight:600}
+.sublist{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.subtag{display:inline-flex;align-items:center;gap:7px;padding:7px 9px 7px 10px;border-radius:10px;font-size:13px;font-weight:600;color:#2b3a44}
+.subtag button{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.66);color:#4a5a63;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.addsub{display:flex;gap:8px;margin-top:12px}
+.addsub input{
+  flex:1 1 auto;min-width:0;height:46px;border-radius:11px;border:1px solid var(--line);
+  padding:0 12px;background:#fbfcfa;
+}
+.addsub button{flex:0 0 auto;height:46px;padding:0 16px;border-radius:11px;background:var(--neutral-soft);font-weight:600;color:var(--ink2)}
+.about{font-size:12.5px;color:var(--ink3);line-height:1.85;padding-top:8px}
+.about b{color:var(--ink2);font-weight:600}
+
+/* ===== 底部标签栏 ===== */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(255,255,255,.96);
+  border-top:1px solid var(--line);
+  padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+.tabbar-in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:56px;color:var(--ink3);font-size:12px;font-weight:600;border-radius:12px;border:0;background:none;
+}
+.tab svg{width:23px;height:23px;stroke-width:1.7}
+.tab.is-on{color:var(--blue)}
+.tab.is-on svg{stroke:var(--blue)}
+
+/* ===== 弹层 ===== */
+.backdrop{
+  position:fixed;inset:0;background:rgba(28,40,50,.40);z-index:40;
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:fadein .16s ease-out;
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheetbox{
+  width:100%;max-width:520px;max-height:92vh;overflow-y:auto;
+  background:var(--surface);border-radius:22px 22px 0 0;
+  padding:8px 18px calc(20px + env(safe-area-inset-bottom));
+  animation:up .2s cubic-bezier(.22,.9,.3,1);
+  -webkit-overflow-scrolling:touch;position:relative;
+}
+@keyframes up{from{transform:translateY(16px);opacity:.7}to{transform:none;opacity:1}}
+@media (min-width:760px){
+  .backdrop{align-items:center}
+  .sheetbox{border-radius:18px;max-height:88vh;padding:10px 22px 22px}
+}
+.grab{width:40px;height:4px;border-radius:2px;background:#dfe4e2;margin:4px auto 10px}
+.sheet-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 0 14px}
+.sheet-h h3{font-size:17px;font-weight:700}
+.sheet-h p{font-size:12.5px;color:var(--ink3);margin-top:3px}
+.xbtn{width:40px;height:40px;border-radius:11px;background:var(--neutral-soft);color:var(--ink2);font-size:18px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.field{margin-bottom:16px}
+.field > label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  min-height:42px;padding:0 13px;border-radius:11px;background:var(--neutral-soft);
+  border:1.5px solid transparent;font-size:14px;font-weight:600;color:var(--ink2);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.chip.is-on{background:var(--blue-soft);border-color:#a9c4dd;color:var(--blue)}
+.chip:active{background:#e3e8e6}
+.chip.sub{color:#2b3a44}
+.subchip{background:transparent}
+.chip .sw{width:8px;height:8px;border-radius:3px;display:block}
+.inp{
+  width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:#fbfcfa;padding:0 12px;
+}
+.inp:focus{outline:2px solid var(--blue-soft);border-color:#b9cdde}
+.numrow{display:flex;align-items:center;gap:10px}
+.numrow .inp{flex:1 1 auto;text-align:center;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.help{font-size:12.5px;color:var(--ink3);margin-top:7px;line-height:1.6}
+.help.warn{color:var(--amber)}
+
+/* 计时 */
+.clockwrap{text-align:center;padding:6px 0 2px}
+.clock{
+  font-size:56px;font-weight:700;letter-spacing:.02em;line-height:1.1;
+  font-variant-numeric:tabular-nums;color:var(--ink);
+}
+.clock.is-run{color:var(--mint)}
+.clock-sub{font-size:12.5px;color:var(--ink3);margin-top:6px;font-variant-numeric:tabular-nums}
+.timerbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.bigbtn{
+  height:56px;border-radius:14px;font-size:16px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.bigbtn.go{background:var(--blue);color:#fff}
+.bigbtn.go:active{background:#345b87}
+.bigbtn.pause{background:var(--amber-soft);color:var(--amber)}
+.bigbtn.stop{background:var(--mint-soft);color:var(--mint)}
+.bigbtn.ghost{background:var(--neutral-soft);color:var(--ink2)}
+.linkline{
+  width:100%;text-align:center;font-size:13.5px;color:var(--blue);padding:14px 0 4px;
+  text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;
+}
+.tomatoline{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--neutral-soft);border-radius:12px;padding:11px 13px;margin-top:16px;
+}
+.tomatoline .t{font-size:13.5px;font-weight:600}
+.tomatoline .t span{display:block;font-size:12px;color:var(--ink3);font-weight:400;margin-top:1px}
+.switch{width:52px;height:30px;border-radius:15px;background:#cfd6d3;position:relative;flex:0 0 auto;transition:background .15s}
+.switch i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.switch.on{background:var(--mint)}
+.switch.on i{left:25px}
+
+/* 休息 */
+.restbox{width:100%;max-width:420px;margin:auto;background:var(--surface);border-radius:20px;padding:26px 20px 20px;text-align:center}
+@media (min-width:760px){.backdrop.center{align-items:center}}
+.restbox h3{font-size:22px;font-weight:700}
+.restbox p{font-size:13.5px;color:var(--ink2);margin-top:8px;line-height:1.7}
+.resttime{font-size:42px;font-weight:700;margin:16px 0 4px;font-variant-numeric:tabular-nums;color:var(--mint)}
+
+/* 菜单行 */
+.menu{display:flex;flex-direction:column;gap:8px}
+.menu button{
+  height:52px;border-radius:12px;background:#f7f8f6;border:1px solid var(--line);
+  font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+}
+.menu button:active{background:var(--neutral-soft)}
+.menu button span.mi{color:var(--ink3);font-size:12.5px;font-weight:400}
+.menu button.danger{color:#a4553f;background:#fbf3f0;border-color:#f0ded6}
+
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);
+  background:rgba(34,48,59,.94);color:#fff;font-size:13.5px;font-weight:500;
+  padding:11px 18px;border-radius:12px;z-index:60;opacity:0;transition:opacity .18s,transform .18s;
+  max-width:86vw;text-align:center;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 军衔条（首页顶部细条） ===== */
+.rankbar{
+  display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;
+  background:var(--surface);border:1px solid rgba(226,230,226,.9);border-radius:12px;box-shadow:var(--shadow);
+}
+.rankbadge{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--blue);background:var(--blue-soft);padding:4px 9px;border-radius:8px}
+.rankbar .xp{flex:1 1 auto;min-width:0}
+.rankbar .xp .line{height:6px;border-radius:3px;background:var(--neutral-soft);overflow:hidden;margin-bottom:5px}
+.rankbar .xp .line i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.rankbar .xp span{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+/* ===== 出征路径条 ===== */
+.ride{margin:0 0 4px;padding-top:6px}
+.ride-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);margin-bottom:2px}
+.ride-head b{font-size:11.5px;font-weight:600;color:var(--ink2)}
+.ride-head span{color:var(--blue);font-weight:600;font-size:11.5px}
+.ride-track{position:relative;height:60px;margin:0 16px}
+.ride-road{position:absolute;left:0;right:0;top:40px;height:3px;border-radius:2px;
+  background:repeating-linear-gradient(90deg,#d9dfe1 0 7px,transparent 7px 13px)}
+.ride-fill{position:absolute;left:6%;top:40px;height:3px;width:0;border-radius:2px;background:var(--blue);
+  transition:width .9s linear}
+.ride .city{position:absolute;top:10px;width:26px;height:30px;transform:translateX(-50%);z-index:1}
+.ride .city.start{left:0}
+.ride .city.end{left:100%}
+.city svg{display:block}
+.beacon{position:absolute;top:26px;width:12px;height:14px;margin-left:-6px;z-index:1}
+.beacon i{display:block;width:12px;height:14px;border-radius:3px;background:#e2e7e6;border:1px solid #d2d9d9}
+.beacon.lit i{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 3px rgba(185,128,62,.12)}
+.rider{position:absolute;top:11px;left:0;transform:translateX(-50%);z-index:2;
+  transition:left .9s linear;will-change:left}
+.rider.is-idle{transition:none}
+.ride-cap{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--ink2);margin-top:2px;font-variant-numeric:tabular-nums}
+.ride-cap b{color:var(--blue);font-weight:600}
+.ride-cap em{font-style:normal;color:var(--amber);font-weight:600}
+.ride-arrived .ride-fill{background:var(--mint)}
+
+/* ===== 备份卡 ===== */
+.bkcard{background:var(--neutral-soft);border-radius:12px;padding:12px 13px;margin-top:10px}
+.bkcard.is-late{background:var(--amber-soft,#fbf3e6)}
+.bkrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--ink3);padding:3px 0;flex-wrap:wrap}
+.bkrow span{flex:0 0 auto}
+.bkrow b{font-size:12.5px;color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.bkrow b.amber{color:var(--amber)}
+.bksub{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.bksub .chip{padding:4px 9px;font-size:11.5px}
+.bkhelp{font-size:11.5px;color:var(--ink3);line-height:1.65;margin-top:8px}
+.bkhelp b{color:var(--ink2)}
+.bktip{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  margin-top:10px;padding:9px 12px;border:1px solid #ecdcc0;background:#fdf7ec;border-radius:10px;
+  font-size:12.5px;color:#8a6633;text-align:left}
+.bktip span{font-weight:600}
+
+/* ===== 战报 ===== */
+.report-hero{text-align:center;padding:2px 0 0}
+.report-judge{font-size:27px;font-weight:700;letter-spacing:.05em;line-height:1.2}
+.report-judge.win{color:var(--mint)}
+.report-judge.hard{color:var(--amber)}
+.report-sub{font-size:13px;color:var(--ink2);margin-top:5px}
+.report-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+.report-nums div{background:var(--neutral-soft);border-radius:12px;padding:11px 8px;text-align:center}
+.report-nums b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.25}
+.report-nums span{font-size:11.5px;color:var(--ink3)}
+.report-xp{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--blue-soft);border-radius:12px;padding:13px 14px;margin-top:12px}
+.report-xp .t{font-size:12.5px;color:var(--blue);font-weight:600}
+.report-xp .d{font-size:11.5px;color:#4c6f96;margin-top:3px}
+.report-xp b{font-size:22px;color:var(--blue);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.report-total{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--ink3);margin-top:10px}
+.report-note{font-size:11.5px;color:var(--ink3);margin-top:6px}
+
+/* ===== 军帐页 ===== */
+.army-rank{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.army-rank h2{font-size:21px;font-weight:700}
+.army-rank span{font-size:12.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.army-bar{height:8px;border-radius:4px;background:var(--neutral-soft);overflow:hidden;margin:12px 0 7px}
+.army-bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.army-note{font-size:12px;color:var(--ink3)}
+.siege{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.siege-row{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;
+  background:#f8f9f7;border:1px solid var(--line)}
+.siege-row.done{background:var(--mint-soft);border-color:#d2e6dd}
+.siege-ico{width:28px;height:28px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:8px;background:#f7eeda}
+.siege-t{flex:1 1 auto;min-width:0}
+.siege-t b{display:block;font-size:14px}
+.siege-t span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px}
+.siege-tag{flex:0 0 auto;font-size:11.5px;font-weight:600;color:var(--ink3);background:var(--neutral-soft);padding:3px 7px;border-radius:6px}
+.siege-tag.win{background:#fff;color:var(--mint)}
+.logrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.logrow:last-child{border-bottom:0}
+.logrow .l{min-width:0}
+.logrow .l b{display:block;font-size:13.5px;font-weight:600}
+.logrow .l span{display:block;font-size:11px;color:var(--ink3);margin-top:1px}
+.logrow .r{flex:0 0 auto;color:var(--blue);font-weight:600;font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
+}
+@media (prefers-color-scheme: dark){
+  /* 保持浅色纸张体验，不跟随系统深色，避免孩子看到的配色失真 */
+}
+
+/* ================= 将帅军令 · 视觉层 ================= */
+:root{
+  --paper:#101613;
+  --surface:#f7eeda;
+  --surface-2:#eee2c9;
+  --ink:#241f18;
+  --ink2:#5b5342;
+  --ink3:#8a7f68;
+  --line:#d8c9a9;
+  --blue:#2f5a50;
+  --blue-soft:#e3ece6;
+  --mint:#3d7c6b;
+  --mint-soft:#e2efe8;
+  --amber:#a4671f;
+  --amber-soft:#f7e9cf;
+  --neutral-soft:#eee4d0;
+  --gold:#c59a49;
+  --gold-hi:#ecd08a;
+  --gold-deep:#8a6314;
+  --red:#a8382b;
+  --red-deep:#7a241a;
+  --shadow:0 2px 3px rgba(0,0,0,.20), 0 16px 34px rgba(0,0,0,.30);
+  --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","KaiTi_GB2312",var(--serif);
+}
+body{
+  background:
+    radial-gradient(130% 90% at 50% -14%, #26382f 0%, #182620 40%, #0d1411 100%);
+  background-attachment:fixed;
+}
+body::before{
+  background-image:
+    repeating-linear-gradient(90deg, rgba(197,154,73,.10) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(0deg, rgba(197,154,73,.065) 0 1px, transparent 1px 26px),
+    radial-gradient(80% 50% at 50% 0%, rgba(236,208,138,.10), transparent 70%);
+  background-size:auto,auto,auto;
+}
+/* 顶栏 */
+.topbar{
+  background:linear-gradient(180deg, rgba(13,20,17,.96) 0%, rgba(13,20,17,.86) 72%, rgba(13,20,17,0) 100%);
+  padding:15px 2px 14px;
+}
+.brand-mark{
+  width:34px;height:34px;border-radius:8px;overflow:hidden;
+  background:linear-gradient(160deg,#b8443a,#7a241a);
+  border:1.5px solid var(--gold);
+  box-shadow:0 0 0 2px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25), 0 4px 12px rgba(168,56,43,.35);
+  color:var(--gold-hi);
+  font-family:var(--kai);font-family:var(--kai),var(--serif);
+  font-size:19px;font-weight:700;line-height:1;
+}
+.brand-txt{
+  font-family:var(--kai);font-size:20px;font-weight:700;letter-spacing:.18em;
+  color:#f3e6c6;text-shadow:0 1px 0 rgba(0,0,0,.6);
+}
+.brand-sub{color:rgba(243,230,198,.55);letter-spacing:.04em}
+.savedot{color:rgba(243,230,198,.5)}
+.savedot i{background:var(--gold);box-shadow:0 0 6px rgba(236,208,138,.7)}
+/* 日期条 */
+.navbtn{
+  background:rgba(255,255,255,.05);border:1px solid rgba(197,154,73,.38);
+  color:var(--gold-hi);border-radius:10px;
+}
+.navbtn:active{background:rgba(197,154,73,.18)}
+.dateinfo strong{
+  font-family:var(--kai);font-size:21px;letter-spacing:.06em;
+  color:#f4e8ca;text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+.dateinfo span{color:rgba(243,230,198,.55)}
+.datebadge{
+  background:linear-gradient(180deg,#b8443a,#7a241a);color:#f7e5c2;
+  border:1px solid rgba(197,154,73,.55);border-radius:5px;letter-spacing:.04em;
+}
+/* 纸页：宣纸 + 金线 */
+.sheet,.sheetbox{
+  background:linear-gradient(178deg,#fbf5e5 0%,#f4ead4 62%,#eee2c9 100%);
+  border:1px solid #cdbb97;
+  box-shadow:var(--shadow), inset 0 0 0 1px rgba(197,154,73,.30), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.sheet{border-radius:14px}
+.sheet::after{
+  content:"";position:absolute;inset:6px;border-radius:9px;pointer-events:none;
+  border:1px solid rgba(197,154,73,.16);
+}
+.sheetbox::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6;
+}
+.grab{background:rgba(122,36,26,.35)}
+/* 时间尺 */
+.ruler{background:#e9dcc0;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.ruler-empty{background:#e9dcc0;color:var(--ink3)}
+.ruler-title{font-family:var(--kai);font-size:14px;letter-spacing:.08em}
+.ruler-total{color:var(--gold-deep)}
+/* 统计 */
+.stat{background:linear-gradient(180deg,#f2e9d4,#eaddc2);border:1px solid rgba(197,154,73,.22)}
+.stat b{color:#2c2417;font-family:var(--serif)}
+.stat span{color:var(--ink3)}
+/* 任务行 */
+.task{border-bottom:1px solid rgba(197,154,73,.22)}
+.mainbtn{border-radius:9px}
+.task.is-done .task-desc{color:var(--ink3);text-decoration:line-through rgba(138,127,104,.5)}
+/* 底部导航：墨底金线 */
+.tabbar{
+  background:linear-gradient(180deg, rgba(18,26,22,.94), rgba(9,14,12,.99));
+  border-top:1px solid rgba(197,154,73,.45);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 -12px 28px rgba(0,0,0,.35);
+}
+.tab{color:rgba(243,230,198,.48)}
+.tab svg{stroke-width:1.6}
+.tab.is-on{color:var(--gold-hi)}
+.tab.is-on svg{stroke:var(--gold-hi)}
+.tab.is-on{box-shadow:inset 0 -2px 0 var(--gold)}
+/* 弹层与控件 */
+.grab,.xbtn{background:var(--neutral-soft)}
+.sheet-h h3{font-family:var(--kai);letter-spacing:.06em;font-size:18px}
+.chip{border-radius:9px}
+.chip.is-on{background:#f6e7c7;border-color:var(--gold);color:var(--gold-deep);box-shadow:0 0 0 1px rgba(197,154,73,.25)}
+.inp,.addsub input{background:#fffdf5;border-color:#cfbf9f}
+.inp:focus,.addsub input:focus{outline:2px solid rgba(197,154,73,.35);border-color:var(--gold)}
+.switch.on{background:var(--gold-deep)}
+/* 按钮 */
+.bigbtn{border-radius:12px;letter-spacing:.08em;font-family:var(--kai);font-size:17px}
+.bigbtn.go{
+  background:linear-gradient(180deg,#bd4a3e,#8a2b20);color:#fbeccc;
+  border:1px solid #d3a75c;
+  box-shadow:0 2px 0 #6d1f16, 0 10px 20px rgba(168,56,43,.32), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.bigbtn.go:active{background:linear-gradient(180deg,#a84136,#75241b);box-shadow:0 1px 0 #6d1f16}
+.bigbtn.pause{background:linear-gradient(180deg,#e6cf9d,#d9bc80);color:#6d4a0c;border:1px solid #bf9c57}
+.bigbtn.stop{
+  background:linear-gradient(180deg,#3b574c,#274036);color:#f0e2c0;
+  border:1px solid rgba(197,154,73,.55);
+}
+.btn.primary{
+  background:linear-gradient(180deg,#3b574c,#264034);color:#f4e8ca;
+  border:1px solid rgba(197,154,73,.5);box-shadow:0 2px 0 #17281f;
+}
+.btn.plain{background:#ece1c9;color:#5b5342;border:1px solid rgba(197,154,73,.28)}
+.btn.warn{background:#f6e2cf;color:#8e4b1e;border:1px solid rgba(168,103,31,.3)}
+.linkline{color:var(--gold-deep);text-decoration-color:rgba(138,99,20,.45)}
+.addbtn{
+  background:rgba(255,255,255,.05);border:1px dashed rgba(197,154,73,.6);color:#f3e6c6;
+}
+.addbtn:active{background:rgba(197,154,73,.16);border-color:var(--gold)}
+/* 计时 */
+.clock{
+  font-family:var(--serif);font-size:58px;letter-spacing:.04em;color:#2b2318;
+  text-shadow:0 1px 0 rgba(255,255,255,.6), 0 0 22px rgba(197,154,73,.18);
+}
+.clock.is-run{color:#2f6a58;text-shadow:0 0 26px rgba(61,124,107,.28)}
+.clock-sub{letter-spacing:.06em}
+.tomatoline{background:#efe4cd;border:1px solid rgba(197,154,73,.2)}
+/* 出征路径 */
+.ride-road{
+  background:repeating-linear-gradient(90deg, rgba(138,99,20,.55) 0 7px, transparent 7px 13px);
+}
+.ride-fill{background:linear-gradient(90deg,#8a6314,#d9b165)}
+.beacon i{background:#d8caa8;border:1px solid #b39c6f;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.beacon.lit i{background:linear-gradient(180deg,#e8a33c,#c0561f);border-color:#8d4a15;
+  box-shadow:0 0 0 3px rgba(224,141,45,.22), 0 0 12px rgba(224,141,45,.55)}
+.ride .city svg g{fill:#8a6314}
+.rider svg g{fill:#3a4d43}
+.ride-head b{font-family:var(--kai);letter-spacing:.06em;color:#5b5342}
+.ride-head span{color:var(--gold-deep)}
+.ride-cap b{color:var(--gold-deep)}
+.ride-arrived .ride-fill{background:linear-gradient(90deg,#2f6a58,#7fc0a6)}
+/* 军衔条（在墨底上） */
+.rankbar{
+  background:rgba(247,238,218,.06);border:1px solid rgba(197,154,73,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.rankbar .xp .line{background:rgba(255,255,255,.12)}
+.rankbar .xp .line i{background:linear-gradient(90deg,#8a6314,#ecd08a)}
+.rankbar .xp span{color:rgba(243,230,198,.7)}
+.rankbadge{
+  background:linear-gradient(180deg,#b8443a,#7a241a);color:#f6e6c4;
+  border:1px solid rgba(197,154,73,.6);font-family:var(--kai);letter-spacing:.1em;
+}
+/* 备份提示 */
+.bktip{background:rgba(168,56,43,.14);border:1px solid rgba(236,208,138,.4);color:#f2dfb6}
+.bktip span{color:#f8e9c2}
+/* 战报 */
+.report-judge{font-family:var(--kai);letter-spacing:.14em}
+.report-judge.win{color:var(--red)}
+.report-judge.hard{color:var(--gold-deep)}
+.report-nums div{background:#efe4cd;border:1px solid rgba(197,154,73,.2)}
+.report-xp{background:#efe4cd;border:1px solid rgba(197,154,73,.25)}
+.report-xp .t{color:var(--gold-deep)}
+.report-xp .d{color:#6b5c3e}
+.report-xp b{color:var(--red-deep);font-family:var(--serif)}
+.jieseal{
+  position:absolute;right:14px;top:8px;width:50px;height:50px;border-radius:8px;
+  border:2px solid rgba(168,56,43,.85);color:rgba(168,56,43,.9);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--kai);font-size:23px;font-weight:700;letter-spacing:.04em;
+  transform:rotate(-9deg);opacity:.85;
+}
+/* 军帐 */
+.army-rank h2{font-family:var(--kai);letter-spacing:.14em;color:#2b2318}
+.army-bar{background:#e9dcc0;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.army-bar i{background:linear-gradient(90deg,#8a6314,#d9b165)}
+.siege-row{background:#f3e9d3;border:1px solid rgba(197,154,73,.22)}
+.siege-row.done{background:linear-gradient(180deg,#eef3e7,#e4eede);border-color:rgba(61,124,107,.3)}
+.siege-tag{background:#ece1c9;color:#8a7f68}
+.siege-tag.win{background:linear-gradient(180deg,#b8443a,#7a241a);color:#f8e8c6;border:1px solid rgba(197,154,73,.5)}
+.logrow{border-bottom:1px solid rgba(197,154,73,.2)}
+.logrow .r{color:var(--gold-deep)}
+/* 备份卡 */
+.bkcard{background:linear-gradient(180deg,#f0e5cd,#e9dcbf);border:1px solid rgba(197,154,73,.25)}
+.bkcard.is-late{background:linear-gradient(180deg,#f9ead2,#f0dcc0);border-color:rgba(168,103,31,.4)}
+.bkrow b{color:#2b2318}
+.bkhelp b{color:var(--gold-deep)}
+/* 周页 */
+.weekhead h2{font-family:var(--kai);letter-spacing:.1em;font-size:16px}
+
+/* 超窄屏（侧边栏、分屏）兜底 */
+@media (max-width:340px){
+  .app{padding:0 10px}
+  .sheet{padding:13px}
+  .task{display:block}
+  .task-cta{margin-top:8px;justify-content:flex-start}
+  .stats{gap:6px}
+  .stat{padding:8px 8px 7px}
+  .stat b{font-size:17px}
+  .dateinfo strong{font-size:19px}
+  .brand-txt{font-size:18px;letter-spacing:.12em}
+  .ride-track{margin:0 10px}
+  .clock{font-size:46px}
+  .report-judge{font-size:23px}
+  .jieseal{width:42px;height:42px;font-size:19px}
+}
+
+/* ===== 主将头像（赵云） ===== */
+.hero-av,.report-av{position:relative;overflow:hidden;isolation:isolate;border-radius:50%;
+  background:linear-gradient(160deg,#fbf6e8,#f1e5cd);
+  box-shadow:inset 0 0 0 1px rgba(122,90,30,.45),0 0 0 3px rgba(255,255,255,.42),0 2px 6px rgba(0,0,0,.16)}
+.hero-av img,.report-av img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.hero-av::after,.report-av::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px rgba(138,99,20,.68),inset 0 0 0 4px rgba(251,246,232,.4),inset 0 0 20px rgba(48,33,10,.42)}
+.hero{display:flex;align-items:center;gap:13px;background:#f7eeda;border-radius:12px;padding:13px;
+  box-shadow:inset 0 0 0 1px rgba(197,154,73,.30),inset 0 0 24px rgba(197,154,73,.10)}
+.hero-av{width:96px;height:96px;flex:0 0 auto}
+.hero-info{flex:1 1 auto;min-width:0}
+.hero-name{font-family:var(--kai);font-size:18px;letter-spacing:.12em;color:var(--ink);display:flex;align-items:baseline;gap:6px}
+.hero-name em{font-style:normal;font-size:11px;letter-spacing:.06em;color:var(--red);border:1px solid rgba(168,56,43,.35);border-radius:4px;padding:1px 4px}
+.hero-rank{font-size:12px;color:#6c6152;margin:3px 0 6px}
+.hero-bar{height:7px;border-radius:4px;background:#e2d3b4;overflow:hidden;box-shadow:inset 0 1px 2px rgba(90,70,30,.18)}
+.hero-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8a6314,#c59a49 55%,#ecd08a)}
+.hero-note{font-size:11.5px;color:#7a6f5c;margin-top:5px}
+.report-av{width:64px;height:64px;margin:2px auto 10px}
+
+/* ===== 功勋历 ===== */
+.calbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calbar .cnav{width:40px;height:40px;flex:0 0 auto;border-radius:11px;border:1px solid rgba(197,154,73,.5);
+  background:rgba(255,255,255,.06);color:var(--gold-hi);font-size:19px;line-height:1}
+.calbar .cmid{text-align:center;flex:1 1 auto;min-width:0}
+.calbar .cnow{font-family:var(--kai);font-size:21px;letter-spacing:.06em;color:#f2e6c9;display:block}
+.calbar .cback{font-size:11px;color:var(--gold-hi);opacity:.85;text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:2px 0}
+.calstat-row{display:flex;gap:7px;margin-bottom:13px}
+.calstat{flex:1 1 0;min-width:0;background:#f7eeda;border-radius:11px;padding:9px 8px 8px;
+  box-shadow:inset 0 0 0 1px rgba(197,154,73,.28)}
+.calstat b{display:block;font-family:var(--serif);font-size:19px;line-height:1.15;color:var(--ink)}
+.calstat span{display:block;font-size:10.5px;color:#6c6152;margin-top:3px;letter-spacing:.02em}
+.wkblk{background:#f7eeda;border-radius:11px;padding:10px 10px 11px;margin-bottom:9px;
+  box-shadow:inset 0 0 0 1px rgba(197,154,73,.26)}
+.wkblk.is-now{box-shadow:inset 0 0 0 1px rgba(168,56,43,.42),inset 0 0 18px rgba(168,56,43,.06)}
+.wkhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
+.wkhead .wl{font-size:12px;color:#5d5344}
+.wkhead .wl b{font-family:var(--kai);color:var(--ink);font-weight:400;letter-spacing:.05em;margin-right:4px}
+.wkhead .wr{font-family:var(--serif);font-size:15px;color:var(--red);white-space:nowrap}
+.wkhead .wr.zero{color:#a89a80}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 3px 6px;font-size:10.5px;color:#9a8b71;text-align:center;letter-spacing:.06em}
+.cal-d{border-radius:7px;min-height:40px;padding:4px 1px 3px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;border:1px solid rgba(120,100,60,.13);background:rgba(255,255,255,.16);color:#4a4133}
+.cal-d .dn{font-size:10.5px;line-height:1.1;opacity:.7}
+.cal-d .dx{font-family:var(--serif);font-size:12px;line-height:1.2;margin-top:1px}
+.cal-d.lv1{background:#f5e8c9}
+.cal-d.lv2{background:#eed7a4}
+.cal-d.lv3{background:#dbab63;border-color:rgba(122,90,30,.4)}
+.cal-d.lv4{background:#a8382b;border-color:#7a241a;color:#fdf0d6}
+.cal-d.lv4 .dn{opacity:.85}
+.cal-d.out{opacity:.24;background:transparent;border-style:dashed}
+.cal-d.today{box-shadow:inset 0 0 0 2px rgba(197,154,73,.8)}
+.cal-d.free{cursor:pointer}
+.cal-foot{font-size:11px;color:#7a6f5c;line-height:1.7;margin-top:2px}
+.cal-foot i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+
+/* ===== 将军寄语 ===== */
+.jy{margin:12px 0 2px;padding:11px 13px 9px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(170deg,rgba(251,246,232,.97),rgba(243,232,211,.95));
+  border-left:3px solid rgba(168,56,43,.62);
+  box-shadow:inset 0 0 0 1px rgba(197,154,73,.26),0 1px 3px rgba(0,0,0,.22)}
+.jy:active{transform:translateY(1px)}
+.jy-t{font-family:var(--kai);font-size:14.5px;line-height:1.62;color:#332b1f;letter-spacing:.02em}
+.jy-s{text-align:right;font-family:var(--kai);font-size:11.5px;color:rgba(168,56,43,.88);margin-top:3px;letter-spacing:.1em}
+
+@media (max-width:340px){
+  .cal-d{min-height:38px}  .cal-d .dx{font-size:11px}
+  .cal-d .dn{font-size:10px}
+  .calstat b{font-size:16px}
+  .calstat span{font-size:9.5px}
+  .hero-av{width:64px;height:64px}
+  .hero-name{font-size:16px}
+  .tab{font-size:10px;letter-spacing:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">将</div>
+      <div>
+        <div class="brand-txt">名将之路</div>
+        <div class="brand-sub">自己排作业，看懂自己的时间</div>
+      </div>
+    </div>
+    <div class="savedot"><i></i><span>只存在本机</span></div>
+  </header>
+
+  <main id="view"></main>
+</div>
+
+<nav class="tabbar" aria-label="主导航">
+  <div class="tabbar-in">
+    <button class="tab is-on" data-act="tab" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h11M5 6h.01M8 12h11M5 12h.01M8 18h11M5 18h.01"/></svg>
+      今天
+    </button>
+    <button class="tab" data-act="tab" data-tab="cal" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.2"/><path d="M7.5 2.8v4M16.5 2.8v4M3.5 10h17M8.2 14h1.8M14 14h1.8M8.2 17.6h1.8"/></svg>
+      功勋历
+    </button>
+    <button class="tab" data-act="tab" data-tab="week">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-8M22 20H2"/></svg>
+      本周复盘
+    </button>
+    <button class="tab" data-act="tab" data-tab="army" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 5h9l-2 3 2 3H5"/></svg>
+      军帐
+    </button>
+    <button class="tab" data-act="tab" data-tab="setting">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2M12 18.5v2M4.9 7.6l1.7 1M17.4 15.4l1.7 1M3.5 12h2M18.5 12h2M4.9 16.4l1.7-1M17.4 8.6l1.7-1"/></svg>
+      设置
+    </button>
+  </div>
+</nav>
+
+<div id="sheetRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 基础常量 ================= */
+var K_TASKS='hx_tasks_v1', K_SET='hx_settings_v1', K_REF='hx_ref_v1', K_PLAYER='hx_player_v1';
+var XP_DAILY_CAP=180, XP_TASK_CAP=40;
+var RANKS=[
+  {xp:0,name:'新兵'},{xp:120,name:'伍长'},{xp:320,name:'什长'},{xp:700,name:'队率'},
+  {xp:1200,name:'屯长'},{xp:1900,name:'军侯'},{xp:2800,name:'校尉'},{xp:4000,name:'都尉'},
+  {xp:5600,name:'将军'},{xp:7500,name:'大都督'}
+];
+var TYPES={written:'书面',recite:'背诵',organize:'整理',read:'阅读'};
+var REASONS=['题目有点难','别的作业超时了','中途被打断','今天状态不太好','想先休息一下'];
+var SUB_COLORS=['#e5c37e','#a9c39f','#b7cdd8','#dcb9be','#cbb79b','#a6cec4','#c7d79b','#dfbcc6','#b6c1e3','#9fcdc6','#e8c9a4','#c3cfe4','#cfd8ae','#e3bed0','#b9dde0'];
+var DEFAULT_SUBJECTS=['语文','数学','英语','道法','历史','地理','生物','物理','化学','背诵','订正','错题整理','预习','课外阅读','运动'];
+/* 将军寄语：按当天状态挑一组，同一天默认同一句，点一下换一句 */
+var JY={
+  idle:[
+    '营中今日无战事。先把想做的写下来，再挑一件开打。',
+    '不打无准备之仗。先列阵，后动枪。',
+    '今日空着也好。想一想，明天想先攻哪座城。',
+    '歇一天不丢人。养精蓄锐，也是本事。'
+  ],
+  fresh:[
+    '城就在眼前，别想它多高。只看第一步。',
+    '先攻最矮的那座城。赢一仗，气就顺了。',
+    '枪出如龙，也要先站稳。第一项，只做第一项。',
+    '把最难的那项放前头，后面就都是轻的。'
+  ],
+  mid:[
+    '已破一城。别急着庆功，先把下一项排好。',
+    '打到一半最容易松劲。咬住，就这一项。',
+    '不必求快。稳，比快难。',
+    '歇一口气，再上马。营地还在原处。'
+  ],
+  done:[
+    '今日城已下。收兵，吃饭，别再翻本子。',
+    '该收兵时就收兵。会休息的人，明天有力气。',
+    '战功记在册上了。明天的事，明天再说。'
+  ],
+  postpone:[
+    '延后不是败。写清缘由，下次就知道带多少粮。',
+    '知道哪项会拖，比硬做完更值。',
+    '城没攻下，人还在。明日再来。'
+  ],
+  veteran:[
+    '你已是老卒。不必与人比快慢，只与昨日比准头。',
+    '将不在勇，在算。你的估时越来越准了。'
+  ]
+};
+
+/* ================= 状态 ================= */
+var store={tasks:[],settings:null,refs:{},player:null};
+var ui={tab:'today',date:todayStr(),weekOffset:0,calOffset:0,jyOffset:0};
+var timer=null,timerInt=null,restInt=null;
+
+/* ================= 工具 ================= */
+function pad(n){return n<10?'0'+n:String(n)}
+function toStr(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayStr(){return toStr(new Date())}
+function parseDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function addDays(s,n){var d=parseDate(s);d.setDate(d.getDate()+n);return toStr(d)}
+function weekday(s){return '日一二三四五六'.charAt(parseDate(s).getDay())}
+function weekStart(s){var d=parseDate(s);var off=(d.getDay()+6)%7;d.setDate(d.getDate()-off);return toStr(d)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function uid(){return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function sum(arr,f){var n=0;for(var i=0;i<arr.length;i++)n+=f(arr[i]);return n}
+function pct(v,max){var r=max>0?(v/max*100):0;return Math.max(r,1.2)}
+
+/* ================= 存取 ================= */
+function load(){
+  try{var t=JSON.parse(localStorage.getItem(K_TASKS)||'[]');if(Array.isArray(t))store.tasks=t;}catch(e){store.tasks=[]}
+  try{var s=JSON.parse(localStorage.getItem(K_SET)||'null');if(s)store.settings=s;}catch(e){}
+  try{var r=JSON.parse(localStorage.getItem(K_REF)||'{}');if(r&&typeof r==='object')store.refs=r;}catch(e){}
+  try{var p=JSON.parse(localStorage.getItem(K_PLAYER)||'null');if(p&&typeof p==='object')store.player=p;}catch(e){}
+  if(!store.settings)store.settings={};
+  var st=store.settings;
+  if(typeof st.tomatoMin!=='number')st.tomatoMin=25;
+  if(typeof st.restMin!=='number')st.restMin=8;
+  if(typeof st.restOn!=='boolean')st.restOn=true;
+  if(typeof st.gameMode!=='boolean')st.gameMode=true;
+  if(!st.backup||typeof st.backup!=='object')st.backup={auto:true,every:7,lastAt:0};
+  if(typeof st.backup.auto!=='boolean')st.backup.auto=true;
+  if(typeof st.backup.every!=='number')st.backup.every=7;
+  if(typeof st.backup.lastAt!=='number')st.backup.lastAt=0;
+  if(!st.tipsSeen)st.tipsSeen=false;
+  if(!Array.isArray(st.subjects)||st.subjects.length===0){
+    st.subjects=DEFAULT_SUBJECTS.map(function(n,i){return {name:n,color:SUB_COLORS[i%SUB_COLORS.length]}});
+  }
+  var pl=store.player||{};
+  store.player={
+    xp:typeof pl.xp==='number'?pl.xp:0,
+    rewarded:pl.rewarded||{},
+    dailyXp:pl.dailyXp||{},
+    campaigns:pl.campaigns||{},
+    banshi:pl.banshi||{},
+    reviews:pl.reviews||{},
+    shenji:pl.shenji||{},
+    log:Array.isArray(pl.log)?pl.log:[]
+  };
+}
+function save(){
+  try{localStorage.setItem(K_TASKS,JSON.stringify(store.tasks))}catch(e){toast('本机存储已满，建议在设置里导出备份')}
+  try{localStorage.setItem(K_SET,JSON.stringify(store.settings))}catch(e){}
+  try{localStorage.setItem(K_REF,JSON.stringify(store.refs))}catch(e){}
+  try{localStorage.setItem(K_PLAYER,JSON.stringify(store.player))}catch(e){}
+}
+function subjectOf(name){
+  var list=store.settings.subjects;
+  for(var i=0;i<list.length;i++)if(list[i].name===name)return list[i];
+  return {name:name,color:'#dfe4e2'};
+}
+function tasksOf(date){
+  return store.tasks.filter(function(t){return t.date===date})
+    .sort(function(a,b){return (a.order||0)-(b.order||0)});
+}
+function findTask(id){
+  for(var i=0;i<store.tasks.length;i++)if(store.tasks[i].id===id)return store.tasks[i];
+  return null;
+}
+function nextOrder(date){
+  var list=tasksOf(date),m=-1;
+  for(var i=0;i<list.length;i++)m=Math.max(m,list[i].order||0);
+  return m+1;
+}
+
+/* ================= 三国成长：结算与数据 ================= */
+function rankInfo(){
+  var xp=store.player.xp,i=0;
+  for(var k=0;k<RANKS.length;k++){if(xp>=RANKS[k].xp)i=k;}
+  var cur=RANKS[i],nx=RANKS[i+1];
+  var span=nx?(nx.xp-cur.xp):1;
+  var pct=nx?Math.min(100,((xp-cur.xp)/span)*100):100;
+  return {i:i,no:i+1,name:cur.name,nextXp:nx?nx.xp:0,nextName:nx?nx.name:'名将录',
+    need:nx?nx.xp-xp:0,pct:pct};
+}
+function addXp(amount,label,dateKey,judge){
+  if(!(amount>0))return 0;
+  var d=dateKey||todayStr();
+  var used=store.player.dailyXp[d]||0;
+  var give=Math.min(amount,Math.max(0,XP_DAILY_CAP-used));
+  if(give<=0)return 0;
+  store.player.xp+=give;
+  store.player.dailyXp[d]=used+give;
+  store.player.log.unshift({d:d,label:label,xp:give,j:judge||'',t:Date.now()});
+  if(store.player.log.length>40)store.player.log.length=40;
+  return give;
+}
+/* 唯一的算分入口 */
+function settle(task,actual,mode){
+  var est=Math.max(1,task.estSnapshot||task.est||1);
+  if(task.rewarded){
+    return {label:'已结算',judge:'none',base:0,bonus:0,xp:0,est:est,actual:actual,
+      detail:'这一项此前已经结算过，不再重复计功'};
+  }
+  var base,judge,label,detail;
+  if(actual<=est){base=30;judge='win';label='得胜';detail='按期抵达，破城';}
+  else if(actual<=est*1.5){base=15;judge='hard';label='苦战得胜';detail='比预估多花了时间，还是拿下了';}
+  else{base=10;judge='hard';label='鏖战';detail='这一仗费了力气，先记下来';}
+  var bonus=0,btxt='';
+  var dev=Math.abs(actual-est)/est;
+  if(actual<est*0.5){
+    base=10;judge='loose';label='粮草虚报';detail='实际不到预估一半，兵力带多了，下次少带点';
+  }else if(mode!=='manual'){
+    if(dev<=0.15){bonus=20;btxt='神机妙算';}
+    else if(dev<=0.30){bonus=10;btxt='估算靠谱';}
+  }
+  var total=Math.min(base+bonus,XP_TASK_CAP);
+  var dtext='基础 '+base;
+  if(bonus)dtext+=' ＋ '+btxt+' '+bonus;
+  if(mode==='manual')dtext+='（手动填用时，不计神机）';
+  return {label:label,judge:judge,base:base,bonus:bonus,xp:total,est:est,actual:actual,detail:dtext};
+}
+function checkBanshi(date){
+  if(store.player.banshi[date])return 0;
+  var list=tasksOf(date);
+  if(list.length<2)return 0;
+  if(list.filter(function(t){return t.status==='postponed'}).length>2)return 0;
+  var all=list.every(function(t){return t.status==='done'||(t.status==='postponed'&&t.reason)});
+  if(!all)return 0;
+  store.player.banshi[date]=true;
+  return addXp(20,'今日收工（班师）',date,'banshi');
+}
+function campaignState(ws){
+  var c=store.player.campaigns[ws]||{};
+  var list=store.tasks.filter(function(t){return t.date>=ws&&t.date<=addDays(ws,6)});
+  var total=list.length;
+  var done=list.filter(function(t){return t.status==='done'}).length;
+  return {c1:!!c.c1,c2:!!c.c2,c3:!!c.c3,total:total,done:done,
+    rate:total?done/total:0,shenji:!!store.player.shenji[ws]};
+}
+function checkCampaign(ws){
+  var s=campaignState(ws),c=store.player.campaigns[ws]||{},got=[];
+  if(!c.c1&&s.total>=3&&s.rate>=0.5){c.c1=true;got.push(['攻下第一城',40]);}
+  if(!c.c2&&s.total>=5&&s.rate>=0.8&&s.shenji){c.c2=true;got.push(['攻下第二城',60]);}
+  if(!c.c3&&s.total>=3&&store.refs[ws]){c.c3=true;got.push(['攻下第三城',80]);}
+  store.player.campaigns[ws]=c;
+  for(var i=0;i<got.length;i++)addXp(got[i][1],got[i][0],todayStr(),'siege');
+  if(got.length)save();
+  return got;
+}
+
+/* 主将画像（赵云，内嵌 data URI，正片叠底融入宣纸） */
+var HERO_IMG='data:image/jpeg;base64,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';
+
+/* ================= 图形（内联 SVG） ================= */
+var SVG_RIDER='<svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><g fill="#3a4d43">'+
+  '<ellipse cx="17" cy="21" rx="11" ry="5"/>'+
+  '<path d="M26 20 L32 12 L35 13 L29 22 Z"/>'+
+  '<ellipse cx="33" cy="11" rx="3.6" ry="2.7"/>'+
+  '<path d="M5 19 L1 12 L3.4 11.5 L7.4 19 Z"/>'+
+  '<rect x="9" y="24" width="2" height="6" rx="1"/>'+
+  '<rect x="14" y="24" width="2" height="6" rx="1"/>'+
+  '<rect x="22" y="24" width="2" height="6" rx="1"/>'+
+  '<rect x="26" y="23" width="2" height="7" rx="1"/>'+
+  '<circle cx="14" cy="7" r="3.4"/>'+
+  '<path d="M10.6 11 h7 v9 h-7 z"/>'+
+  '<rect x="7.6" y="12.4" width="4.4" height="2" rx="1"/>'+
+  '<rect x="16.4" y="19" width="1.6" height="7" rx="0.8"/>'+
+  '</g></svg>';
+var SVG_CAMP='<svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><g fill="#8a6314">'+
+  '<path d="M13 5 L24 27 H2 Z"/>'+
+  '<rect x="12.2" y="0" width="1.6" height="7"/>'+
+  '<path d="M13.8 1 L20 4 L13.8 6.6 Z"/>'+
+  '</g></svg>';
+var SVG_CITY='<svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><g fill="#8a6314">'+
+  '<path d="M3 28V11h4V6h4v5h4V6h4v5h4v17z"/>'+
+  '<path d="M10 28v-7a3 3 0 0 1 6 0v7z" fill="#fbf5e5"/>'+
+  '</g></svg>';
+
+/* ================= 军衔条 ================= */
+function jyHash(s){var n=0;for(var i=0;i<s.length;i++)n=(n+s.charCodeAt(i)*7)%997;return n}
+function jyPool(){
+  var list=tasksOf(todayStr());
+  if(!list.length)return JY.idle;
+  var done=list.filter(function(t){return t.status==='done'}).length;
+  var post=list.filter(function(t){return t.status==='postponed'}).length;
+  if(post&&done<list.length)return JY.postpone;
+  if(done===list.length)return JY.done;
+  if(done===0)return JY.fresh;
+  return JY.mid;
+}
+function jyHTML(){
+  if(!store.settings.gameMode)return '';
+  var pool=jyPool().slice(0);
+  if(rankInfo().i>=3)pool=pool.concat(JY.veteran);
+  var i=(jyHash(todayStr())+ui.jyOffset)%pool.length;
+  return '<div class="jy" data-act="jy" title="点一下，换一句">'+
+    '<div class="jy-t">'+pool[i]+'</div>'+
+    '<div class="jy-s">—— 赵云</div>'+
+  '</div>';
+}
+function rankBarHTML(){
+  var r=rankInfo();
+  return '<div class="rankbar"><span class="rankbadge">'+r.name+'</span>'+
+    '<div class="xp"><div class="line"><i style="width:'+r.pct.toFixed(1)+'%"></i></div>'+
+    '<span>战功 '+store.player.xp+(r.nextXp?(' · 距「'+r.nextName+'」还差 '+r.need):' · 名将录')+'</span>'+
+    '</div></div>';
+}
+
+/* ================= 出征路径条 ================= */
+function rideHTML(task){
+  var est=Math.max(1,task.est||30);
+  var n=Math.min(8,Math.floor(Math.max(0,(est-1))/15));
+  var be='';
+  for(var i=1;i<=n;i++){
+    be+='<div class="beacon" data-bc="'+i+'" style="left:'+(6+(i*15/est)*88).toFixed(3)+'%"><i></i></div>';
+  }
+  var bc=n>0?('烽火台 <b id="rideBc">0</b>/'+n):'一路直达';
+  return '<div class="ride" id="ride">'+
+    '<div class="ride-head"><b>营寨 · 出发</b><span id="rideStage">待出发</span><b>目标城 · 完成</b></div>'+
+    '<div class="ride-track">'+
+      '<div class="ride-road"></div><div class="ride-fill" id="rideFill"></div>'+
+      be+
+      '<div class="city start">'+SVG_CAMP+'</div>'+
+      '<div class="city end">'+SVG_CITY+'</div>'+
+      '<div class="rider is-idle" id="rider">'+SVG_RIDER+'</div>'+
+    '</div>'+
+    '<div class="ride-cap"><span>已走 <b id="rideUsed">0</b> 分</span>'+
+      '<span id="rideLeft">还剩 '+est+' 分</span><span>'+bc+'</span></div>'+
+  '</div>';
+}
+function updateRidePath(sec){
+  var el=document.getElementById('rider');
+  if(!el||!timer)return;
+  var est=Math.max(1,timer.est||1);
+  var p=Math.min(sec/(est*60),1);
+  var pos=6+p*88;
+  el.classList.remove('is-idle');
+  el.style.left=pos.toFixed(3)+'%';
+  var fill=document.getElementById('rideFill');
+  if(fill)fill.style.width=(p*88).toFixed(3)+'%';
+  var used=Math.min(est,Math.floor(sec/60));
+  var over=Math.max(0,Math.ceil(sec/60)-est);
+  var left=Math.max(0,est-Math.floor(sec/60));
+  var u=document.getElementById('rideUsed');if(u)u.textContent=used;
+  var l=document.getElementById('rideLeft');
+  if(l)l.innerHTML=over>0?('<em>超出 '+over+' 分，仍在路上</em>'):('还剩 '+left+' 分');
+  var n=timer.beaconCount||0;
+  var lit=Math.min(n,Math.floor(sec/900));
+  var bcs=document.querySelectorAll('.beacon');
+  for(var i=0;i<bcs.length;i++){
+    var idx=Number(bcs[i].getAttribute('data-bc'));
+    bcs[i].classList.toggle('lit',idx<=lit);
+  }
+  var bcEl=document.getElementById('rideBc');if(bcEl)bcEl.textContent=lit;
+  var ride=document.getElementById('ride');
+  if(ride)ride.classList.toggle('ride-arrived',p>=1);
+  var stage=document.getElementById('rideStage');
+  if(stage){
+    if(sec<=0)stage.textContent='待出发';
+    else if(p>=1)stage.textContent='已抵达';
+    else if(timer.running)stage.textContent='行军中';
+    else stage.textContent='原地扎营';
+  }
+}
+
+/* ================= 战报 ================= */
+function reportHTML(task,res,given){
+  task=task||{subject:'本周复盘',desc:'',est:0,actual:0};
+  var cls=(res.judge==='win')?'win':'hard';
+  var r=rankInfo();
+  var capped=given<res.xp;
+  var hasNums=res.est>0;
+  var seal=res.judge==='win'?'捷':(res.judge==='hard'?'战':(res.judge==='loose'?'算':'记'));
+  return (res.judge?'<div class="jieseal">'+seal+'</div>':'')+
+  '<div class="report-av"><img src="'+HERO_IMG+'" alt="赵云"></div>'+
+  '<div class="report-hero">'+
+    '<div class="report-judge '+cls+'">'+res.label+'</div>'+
+    '<div class="report-sub">'+esc(task.subject||'')+(task.desc?' · '+esc(task.desc):'')+'</div>'+
+  '</div>'+
+  (hasNums?'<div class="report-nums">'+
+    '<div><b>'+res.est+'</b><span>预估分钟</span></div>'+
+    '<div><b>'+res.actual+'</b><span>实际分钟</span></div>'+
+    '<div><b>'+(res.actual-res.est>0?'+':'')+(res.actual-res.est)+'</b><span>与预估差</span></div>'+
+  '</div>':'')+
+  '<div class="report-xp"><div><div class="t">战功</div><div class="d">'+res.detail+'</div></div><b>+'+given+'</b></div>'+
+  (capped?'<p class="report-note">今日已达上限，这一笔记 '+given+' 点。</p>':'')+
+  '<div class="report-total"><span>今日战功 '+(store.player.dailyXp[todayStr()]||0)+' / '+XP_DAILY_CAP+'</span>'+
+    '<span>'+r.name+' · 距「'+r.nextName+'」还差 '+r.need+'</span></div>'+
+  '<button class="btn primary full" style="margin-top:16px" data-act="close-report">收兵回营</button>';
+}
+
+/* ================= 军帐页 ================= */
+function siegeRow(title,cond,done){
+  return '<div class="siege-row'+(done?' done':'')+'">'+
+    '<div class="siege-ico">'+SVG_CITY+'</div>'+
+    '<div class="siege-t"><b>'+title+'</b><span>'+cond+'</span></div>'+
+    '<span class="siege-tag'+(done?' win':'')+'">'+(done?'已攻下':'驻军中')+'</span>'+
+  '</div>';
+}
+function armyHTML(){
+  var r=rankInfo();
+  var ws=weekStart(todayStr());
+  var s=campaignState(ws);
+  var md=parseDate(ws),me=parseDate(addDays(ws,6));
+  var ratePct=Math.round(s.rate*100);
+  var rows=
+    siegeRow('第一城 · 按时收兵','本周排了 3 项以上、完成 50% 就攻下（当前 '+s.done+'/'+s.total+'，'+ratePct+'%）',s.c1)+
+    siegeRow('第二城 · 精锐之师','完成 80%（至少 5 项），且本周有一次神机（'+(s.shenji?'已有神机':'暂无神机')+'）',s.c2)+
+    siegeRow('第三城 · 呈报战报','写下本周复盘后攻下',s.c3);
+  var log='';
+  if(store.player.log.length){
+    store.player.log.slice(0,10).forEach(function(l){
+      log+='<div class="logrow"><div class="l"><b>'+esc(l.label||'战功')+'</b><span>'+esc(l.d||'')+'</span></div>'+
+        '<div class="r">+'+l.xp+'</div></div>';
+    });
+  }else{
+    log='<p class="nodata">还没有战功记录。出征一次就有了。</p>';
+  }
+  return '<section class="screen">'+
+    '<div class="hero">'+
+      '<div class="hero-av"><img src="'+HERO_IMG+'" alt="赵云"></div>'+
+      '<div class="hero-info">'+
+        '<div class="hero-name">赵云<em>主将</em></div>'+
+        '<div class="hero-rank">'+r.name+' · 战功 '+store.player.xp+'</div>'+
+        '<div class="hero-bar"><i style="width:'+r.pct.toFixed(1)+'%"></i></div>'+
+        '<div class="hero-note">'+(r.nextXp?('距「'+r.nextName+'」还差 '+r.need+' 战功'):'已入名将录，每 1500 战功换一个称号')+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>本周战役</h2><span>'+((md.getMonth()+1)+'.'+md.getDate()+'–'+(me.getMonth()+1)+'.'+me.getDate())+'</span></div>'+
+      '<div class="siege">'+rows+'</div>'+
+      '<p class="help">攻不下不掉城，下周继续。一周一次战斗，不天天打仗。</p>'+
+    '</div>'+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>战功明细</h2><span>最近 10 条</span></div>'+log+
+    '</div>'+
+  '</section>';
+}
+
+/* ================= 功勋历 ================= */
+function dayXp(d){return store.player.dailyXp[d]||0}
+function xpLv(x){if(!x)return 0;if(x<=30)return 1;if(x<=70)return 2;if(x<=120)return 3;return 4}
+function calHTML(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth()+ui.calOffset;
+  var d0=new Date(y,m,1);y=d0.getFullYear();m=d0.getMonth();
+  var lead=(d0.getDay()+6)%7;
+  var days=new Date(y,m+1,0).getDate();
+  var weeks=Math.ceil((lead+days)/7);
+  var today=todayStr(),thisWs=weekStart(today);
+  var totalMonth=0,maxXp=0,activeDays=0,i,j;
+  for(i=1;i<=days;i++){
+    var x0=dayXp(toStr(new Date(y,m,i)));
+    totalMonth+=x0;if(x0>maxXp)maxXp=x0;if(x0>0)activeDays++;
+  }
+  var blocks='';
+  for(i=0;i<weeks;i++){
+    var ws=toStr(new Date(y,m,1-lead+i*7));
+    var we=addDays(ws,6);
+    var wt=0,cells='';
+    for(j=0;j<7;j++)wt+=dayXp(addDays(ws,j));
+    for(j=0;j<7;j++){
+      var dd=addDays(ws,j),xx=dayXp(dd),dm=parseDate(dd);
+      var same=(dm.getFullYear()===y&&dm.getMonth()===m);
+      var cls='cal-d';
+      if(!same)cls+=' out';
+      else{
+        var lv=xpLv(xx);
+        if(lv)cls+=' lv'+lv;
+        if(dd===today)cls+=' today';
+        cls+=' free';
+      }
+      cells+='<div class="'+cls+'"'+(same?' data-act="cal-day" data-d="'+dd+'"':'')+'>'+
+        '<span class="dn">'+dm.getDate()+'</span>'+(xx?'<span class="dx">'+xx+'</span>':'')+'</div>';
+    }
+    var wsd=parseDate(ws),wed=parseDate(we);
+    blocks+='<div class="wkblk'+(ws===thisWs?' is-now':'')+'">'+
+      '<div class="wkhead"><span class="wl">'+(ws===thisWs?'<b>本周</b>':'')+
+        (wsd.getMonth()+1)+'.'+wsd.getDate()+'–'+(wed.getMonth()+1)+'.'+wed.getDate()+'</span>'+
+        '<span class="wr'+(wt?'':' zero')+'">'+(wt?'+'+wt:'0')+'</span></div>'+
+      '<div class="cal-grid">'+cells+'</div>'+
+    '</div>';
+  }
+  var head='<div class="calbar">'+
+    '<button class="cnav" data-act="cal-prev" aria-label="上个月">‹</button>'+
+    '<div class="cmid"><span class="cnow">'+y+'年'+(m+1)+'月</span>'+
+      (ui.calOffset?'<button class="cback" data-act="cal-home">回到本月</button>':'<span style="font-size:11px;color:#9c8e74">每天最多 180 战功</span>')+
+    '</div>'+
+    '<button class="cnav" data-act="cal-next" aria-label="下个月">›</button>'+
+  '</div>';
+  return '<section class="screen">'+head+
+    '<div class="calstat-row">'+
+      '<div class="calstat"><b>'+totalMonth+'</b><span>本月战功</span></div>'+
+      '<div class="calstat"><b>'+activeDays+'</b><span>有战功的天数</span></div>'+
+      '<div class="calstat"><b>'+maxXp+'</b><span>单日最高</span></div>'+
+    '</div>'+
+    '<div class="cal-wk"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>'+
+    blocks+
+    '<p class="cal-foot">格子颜色越深，那天挣的战功越多。点任意一天，可以跳回那天的任务清单。</p>'+
+  '</section>';
+}
+
+/* ================= 提示 ================= */
+var toastT=null;
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){el.classList.remove('show')},1900);
+}
+
+/* ================= 主渲染 ================= */
+function render(){
+  var v=document.getElementById('view');
+  if((ui.tab==='army'||ui.tab==='cal')&&!store.settings.gameMode)ui.tab='today';
+  if(ui.tab==='today')v.innerHTML=homeHTML();
+  else if(ui.tab==='cal')v.innerHTML=calHTML();
+  else if(ui.tab==='week')v.innerHTML=weekHTML();
+  else if(ui.tab==='army')v.innerHTML=armyHTML();
+  else v.innerHTML=settingsHTML();
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle('is-on',tabs[i].getAttribute('data-tab')===ui.tab);
+  }
+  syncTabs();
+}
+function syncTabs(){
+  var on=!!store.settings.gameMode;
+  var army=document.querySelector('.tabbar-in [data-tab="army"]');
+  var cal=document.querySelector('.tabbar-in [data-tab="cal"]');
+  if(army)army.style.display=on?'':'none';
+  if(cal)cal.style.display=on?'':'none';
+  var tabs=document.querySelectorAll('.tabbar-in .tab'),n=0;
+  for(var i=0;i<tabs.length;i++){if(tabs[i].style.display!=='none')n++;}
+  var bar=document.querySelector('.tabbar-in');
+  if(bar)bar.style.gridTemplateColumns='repeat('+(n||1)+',1fr)';
+}
+
+/* ---------- 今天/某天 ---------- */
+function homeHTML(){
+  var list=tasksOf(ui.date);
+  var totalEst=sum(list,function(t){return t.est||0});
+  var doneList=list.filter(function(t){return t.status==='done'});
+  var doneCount=doneList.length;
+  var actualDone=sum(doneList,function(t){return t.actual||0});
+  var remainEst=sum(list.filter(function(t){return t.status!=='done'}),function(t){return t.est||0});
+  var badge='';
+  if(ui.date===todayStr())badge='<span class="datebadge">今天</span>';
+  else if(ui.date===addDays(todayStr(),1))badge='<span class="datebadge">明天</span>';
+  else if(ui.date===addDays(todayStr(),-1))badge='<span class="datebadge">昨天</span>';
+  var d=parseDate(ui.date);
+
+  var segs='';
+  if(list.length===0){
+    segs='<div class="ruler-empty">还没有任务，先加一个吧</div>';
+  }else{
+    for(var i=0;i<list.length;i++){
+      var t=list[i],s=subjectOf(t.subject);
+      var share=(t.est||0)/Math.max(totalEst,1);
+      segs+='<div class="seg'+(t.status==='done'?' is-dim':'')+'" style="flex-grow:'+Math.max(t.est||0,1)+';background:'+s.color+'" title="'+esc(s.name)+' '+(t.est||0)+'分钟">'+
+            (share>=0.13?esc(s.name):'')+'</div>';
+    }
+  }
+
+  var legend='';
+  if(list.length>0){
+    for(var j=0;j<list.length;j++){
+      var s2=subjectOf(list[j].subject);
+      legend+='<div class="lg"><i style="background:'+s2.color+'"></i><span>'+esc(s2.name)+' '+(list[j].est||0)+'′</span></div>';
+    }
+  }
+
+  var rows='';
+  for(var k=0;k<list.length;k++)rows+=taskHTML(list[k]);
+
+  return ''+
+  '<section class="screen">'+
+    (store.settings.gameMode?rankBarHTML()+jyHTML():'')+
+    (backupLate()?'<button class="bktip" data-act="export"><span>备份有点久了</span><em style="font-style:normal">点这里存一份 ›</em></button>':'')+
+    '<div class="datebar">'+
+      '<button class="navbtn" data-act="day-prev" aria-label="前一天">‹</button>'+
+      '<div class="dateinfo"><strong>'+(d.getMonth()+1)+'月'+d.getDate()+'日'+badge+'</strong>'+
+        '<span>星期'+weekday(ui.date)+' · '+list.length+' 个任务</span></div>'+
+      '<button class="navbtn" data-act="day-next" aria-label="后一天">›</button>'+
+    '</div>'+
+    '<div class="sheet home-sheet">'+
+      '<div class="col-main">'+
+        '<div class="list-head"><h2>这天的任务</h2><span>'+(doneCount>0?'已完成 '+doneCount+' 项':'按自己的顺序来')+'</span></div>'+
+        '<div class="tasks">'+(list.length?rows:'<div class="empty"><p>这里还空着。<br>把今天要做的作业加进来，然后给每项估个时间。</p></div>')+'</div>'+
+      '</div>'+
+      '<aside class="col-side">'+
+        '<div class="ruler-head"><span class="ruler-title">时间尺</span><span class="ruler-total">'+(totalEst?(totalEst>=60?Math.floor(totalEst/60)+' 小时 '+(totalEst%60?totalEst%60+' 分':''):totalEst+' 分钟'):'—')+'</span></div>'+
+        '<div class="ruler" aria-hidden="true">'+segs+'</div>'+
+        (legend?'<div class="ruler-legend">'+legend+'</div>':'')+
+        '<div class="stats">'+
+          '<div class="stat"><b>'+totalEst+'<small>分</small></b><span>预估总时长</span></div>'+
+          '<div class="stat"><b>'+doneCount+'<small>项</small></b><span>已完成</span></div>'+
+          '<div class="stat"><b>'+(list.length===0?0:(remainEst>0?remainEst:actualDone))+'<small>分</small></b><span>'+((remainEst>0||list.length===0)?'还剩预估':'实际用时')+'</span></div>'+
+        '</div>'+
+      '</aside>'+
+    '</div>'+
+    '<button class="addbtn" data-act="add">'+
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#3d6b9e" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'+
+      '添加一个任务</button>'+
+    '<p class="foothint">计划可以随时改。没做完的标记成「延后」，写清原因，下次就会估得更准。</p>'+
+    tipsHTML()+
+  '</section>';
+}
+
+function taskHTML(t){
+  var s=subjectOf(t.subject);
+  var pill='<span class="pill">待开始</span>';
+  if(t.status==='doing')pill='<span class="pill doing">进行中</span>';
+  else if(t.status==='done')pill='<span class="pill done">已完成</span>';
+  else if(t.status==='postponed')pill='<span class="pill late">延后了</span>';
+
+  var meta='预估 '+(t.est||0)+' 分钟 · '+(TYPES[t.type]||'书面');
+  if(t.status==='done'){
+    meta+=' · 实际 '+(t.actual||0)+' 分钟';
+    var diff=(t.actual||0)-(t.est||0);
+    if(diff>0)meta+=' <em>多用 '+diff+' 分钟</em>';
+    else if(diff<0)meta+=' <i>比预估早 '+(-diff)+' 分钟</i>';
+    else meta+=' <i>估得很准</i>';
+  }
+  if(t.status==='postponed'&&t.reason)meta+=' · 原因：'+esc(t.reason);
+
+  var cta='';
+  if(t.status!=='done'){
+    cta='<button class="mainbtn" data-act="timer" data-id="'+t.id+'">'+(t.status==='doing'?'继续':'开始')+'</button>';
+  }
+  return '<div class="task'+(t.status==='done'?' is-done':'')+'">'+
+    '<div class="task-body">'+
+      '<div class="task-top"><span class="tag" style="background:'+s.color+'">'+esc(s.name)+'</span>'+pill+'</div>'+
+      '<div class="task-desc'+(t.desc?'':' is-empty')+'">'+(t.desc?esc(t.desc):'（没有写具体内容）')+'</div>'+
+      '<div class="task-meta">'+meta+'</div>'+
+    '</div>'+
+    '<div class="task-cta">'+cta+
+      '<button class="morebtn" data-act="menu" data-id="'+t.id+'" aria-label="更多操作">···</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function tipsHTML(){
+  if(store.settings.tipsSeen)return '';
+  return '<div class="tips">'+
+    '<h3>开始前，记住三件事</h3>'+
+    '<ul>'+
+      '<li><i class="dot"></i><span><b>顺序你自己定。</b>先写哪科、先难还是先易，都由你决定。</span></li>'+
+      '<li><i class="dot"></i><span><b>预估本来就会不准。</b>第一次估 30 分钟、实际用了 45，很正常，下次就有数了。</span></li>'+
+      '<li><i class="dot"></i><span><b>做不完可以延后。</b>写清原因，比硬撑着假装做完更有用。</span></li>'+
+    '</ul>'+
+    '<button class="tips-ok" data-act="tips-ok">知道了，开始吧</button>'+
+  '</div>';
+}
+
+/* ---------- 本周复盘 ---------- */
+function weekHTML(){
+  var ws=addDays(weekStart(todayStr()),ui.weekOffset*7);
+  var we=addDays(ws,6);
+  var list=store.tasks.filter(function(t){return t.date>=ws&&t.date<=we});
+  var done=list.filter(function(t){return t.status==='done'});
+  var estAll=sum(list,function(t){return t.est||0});
+  var actDone=sum(done,function(t){return t.actual||0});
+  var diffAll=sum(done,function(t){return (t.actual||0)-(t.est||0)});
+
+  var md=parseDate(ws),me=parseDate(we);
+  var rangeLabel=(md.getMonth()+1)+'.'+md.getDate()+' – '+(me.getMonth()+1)+'.'+me.getDate();
+  var weekTag=ui.weekOffset===0?'本周':(ui.weekOffset===-1?'上周':(ui.weekOffset===1?'下周':''));
+
+  var maxV=1;
+  list.forEach(function(t){maxV=Math.max(maxV,t.est||0,t.actual||0)});
+
+  var bars='';
+  if(list.length===0){
+    bars='<div class="nodata">这一周还没有记录。<br>先在「今天」里排几项作业，周末再回来看看。</div>';
+  }else{
+    list.slice().sort(function(a,b){return (b.est||0)-(a.est||0)}).forEach(function(t){
+      bars+='<div class="brow">'+
+        '<div class="brow-head"><span class="brow-name">'+esc(subjectOf(t.subject).name)+(t.desc?' · '+esc(t.desc):'')+'</span>'+
+        '<span class="brow-num">'+(t.est||0)+' / '+((t.status==='done')?(t.actual||0):'—')+' 分钟</span></div>'+
+        '<div class="track est"><div style="width:'+pct(t.est||0,maxV)+'%"></div></div>'+
+        '<div class="track act"><div style="width:'+pct((t.status==='done')?(t.actual||0):0,maxV)+'%"></div></div>'+
+      '</div>';
+    });
+  }
+
+  /* 科目聚合 */
+  var bySub={};
+  list.forEach(function(t){
+    var k=t.subject;
+    if(!bySub[k])bySub[k]={name:k,est:0,act:0,color:subjectOf(k).color};
+    bySub[k].est+=t.est||0;
+    if(t.status==='done')bySub[k].act+=t.actual||0;
+  });
+  var subMax=1;
+  Object.keys(bySub).forEach(function(k){subMax=Math.max(subMax,bySub[k].est,bySub[k].act)});
+  var subRows='';
+  Object.keys(bySub).sort(function(a,b){return bySub[b].est-bySub[a].est}).forEach(function(k){
+    var v=bySub[k];
+    subRows+='<div class="brow">'+
+      '<div class="brow-head"><span class="brow-name">'+esc(v.name)+'</span><span class="brow-num">预估 '+v.est+' / 实际 '+v.act+' 分钟</span></div>'+
+      '<div class="track est"><div style="width:'+pct(v.est,subMax)+'%"></div></div>'+
+      '<div class="track act"><div style="width:'+pct(v.act,subMax)+'%"></div></div>'+
+    '</div>';
+  });
+
+  /* 类型超时 */
+  var byType={};
+  done.forEach(function(t){
+    var k=t.type||'written';
+    if(!byType[k])byType[k]={n:0,diff:0};
+    byType[k].n++;byType[k].diff+=(t.actual||0)-(t.est||0);
+  });
+  var typeRows='';
+  Object.keys(byType).forEach(function(k){
+    var v=byType[k],avg=Math.round(v.diff/v.n);
+    typeRows+='<div class="brow"><div class="brow-head"><span class="brow-name">'+(TYPES[k]||'书面')+'类</span>'+
+      '<span class="brow-num">'+v.n+' 项 · 平均'+(avg>0?'多用 <em>'+avg+'</em>':(avg<0?'早 '+(-avg):'刚好'))+' 分钟</span></div></div>';
+  });
+
+  var ref=store.refs[ws]||'';
+  var copyState=ref?'已保存':'还没写';
+
+  return ''+
+  '<section class="screen">'+
+    '<div class="datebar">'+
+      '<button class="navbtn" data-act="week-prev" aria-label="上一周">‹</button>'+
+      '<div class="dateinfo"><strong>'+rangeLabel+(weekTag?'<span class="datebadge">'+weekTag+'</span>':'')+'</strong>'+
+      '<span>共 '+list.length+' 个任务 · 完成 '+done.length+' 个</span></div>'+
+      '<button class="navbtn" data-act="week-next" aria-label="下一周">›</button>'+
+    '</div>'+
+    '<div class="sheet">'+
+      '<div class="weekhead"><h2>这一周的时间账</h2><span>'+copyState+'</span></div>'+
+      '<div class="kpis">'+
+        '<div class="kpi"><b>'+list.length+'<small>项</small></b><span>计划任务</span></div>'+
+        '<div class="kpi"><b>'+done.length+'<small>项</small></b><span>完成</span></div>'+
+        '<div class="kpi"><b>'+estAll+'<small>分</small></b><span>预估合计</span></div>'+
+        '<div class="kpi"><b>'+actDone+'<small>分</small></b><span>实际合计</span></div>'+
+      '</div>'+
+      '<p class="help" style="margin-top:10px">完成的 '+done.length+' 项里，实际比预估合计'+(diffAll>0?'多用 '+diffAll+' 分钟':(diffAll<0?'早 '+(-diffAll)+' 分钟':'刚好一致'))+'。这只是记录，不是评分。</p>'+
+
+      '<div class="sectitle">每项：预估 vs 实际</div>'+
+      '<div class="legend"><div><i style="background:#9dbdda"></i>预估</div><div><i style="background:#cfa269"></i>实际</div></div>'+
+      '<div>'+bars+'</div>'+
+
+      '<div class="sectitle">按科目看</div>'+
+      '<div>'+subRows+'</div>'+
+
+      '<div class="sectitle">哪类任务最容易超时</div>'+
+      '<p class="secnote">看的是每类任务「实际 − 预估」的平均值。</p>'+
+      '<div>'+(typeRows||'<div class="nodata">还没有完成的任务。</div>')+'</div>'+
+
+      '<div class="sectitle">给自己留一句话</div>'+
+      '<p class="secnote">下周再看时，这句话比任何分数都有用。</p>'+
+      '<div class="reflect">'+
+        '<textarea id="refIn" placeholder="比如：背诵总是比我想的慢，下周给背诵多留 10 分钟。">'+esc(ref)+'</textarea>'+
+        '<div class="r-actions">'+
+          '<button class="btn primary" data-act="save-ref">保存这句话</button>'+
+          '<button class="btn plain" data-act="copy-week">复制本周小结</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+  '</section>';
+}
+
+/* ---------- 设置 ---------- */
+function settingsHTML(){
+  var st=store.settings;
+  var subs=st.subjects.map(function(s){
+    return '<span class="subtag" style="background:'+s.color+'">'+esc(s.name)+
+      '<button data-act="del-sub" data-name="'+esc(s.name)+'" aria-label="删除'+esc(s.name)+'">×</button></span>';
+  }).join('');
+  return ''+
+  '<section class="screen">'+
+    '<div class="sheet">'+
+      '<div class="weekhead"><h2>计时与提醒</h2></div>'+
+      '<div class="setrow">'+
+        '<div class="lab"><b>一个番茄多久</b><span>连续写这么久，就提示你歇一会儿</span></div>'+
+        '<div class="stepper"><button data-act="tomato-minus" aria-label="减少">−</button><b>'+st.tomatoMin+' 分</b><button data-act="tomato-plus" aria-label="增加">+</button></div>'+
+      '</div>'+
+      '<div class="setrow">'+
+        '<div class="lab"><b>休息多久</b><span>起身喝水、远眺，不刷短视频</span></div>'+
+        '<div class="stepper"><button data-act="rest-minus" aria-label="减少">−</button><b>'+st.restMin+' 分</b><button data-act="rest-plus" aria-label="增加">+</button></div>'+
+      '</div>'+
+      '<div class="setrow" style="border-bottom:0">'+
+        '<div class="lab"><b>休息提醒</b><span>到时间会暂停计时，带你休息</span></div>'+
+        '<button class="switch'+(st.restOn?' on':'')+'" data-act="toggle-rest" aria-label="休息提醒开关" aria-pressed="'+(st.restOn?'true':'false')+'"><i></i></button>'+
+      '</div>'+
+    '</div>'+
+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>科目</h2><span>点 × 可以删掉</span></div>'+
+      '<div class="sublist">'+subs+'</div>'+
+      '<div class="addsub"><input id="newSub" maxlength="8" placeholder="新科目名，比如「阅读」"><button data-act="add-sub">加进去</button></div>'+
+    '</div>'+
+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>三国模式</h2><span>可以随时关掉</span></div>'+
+      '<div class="setrow" style="border-bottom:0">'+
+        '<div class="lab"><b>行军与战功</b><span>完成作业得战功、升军衔，每周打三座城。关掉就回到最朴素的记录本。</span></div>'+
+        '<button class="switch'+(st.gameMode?' on':'')+'" data-act="toggle-game" aria-label="三国模式开关" aria-pressed="'+(st.gameMode?'true':'false')+'"><i></i></button>'+
+      '</div>'+
+      (st.gameMode?'<p class="help">战功只涨不掉、不做排名、没有随机奖励。今天有没有功，看的是有没有稳稳做完一件事。</p>':'')+
+    '</div>'+
+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>数据与备份</h2><span>记录在这台设备，备份在下载文件夹</span></div>'+
+      backupCardHTML()+
+      '<div class="r-actions" style="margin-top:12px">'+
+        '<button class="btn plain" data-act="export">现在存一份</button>'+
+        '<button class="btn plain" data-act="import">从备份恢复</button>'+
+        '<button class="btn warn" data-act="clear">清空全部</button>'+
+      '</div>'+
+      '<input type="file" id="importFile" accept="application/json,.json" style="display:none">'+
+      '<p class="help">网页没办法阻止你手动清浏览器数据，也没办法保证换设备后还能读到。「下载」文件夹里的备份文件是唯一清不掉的那一层。</p>'+
+    '</div>'+
+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>放到手机和平板上</h2></div>'+
+      '<p class="help" style="margin-top:0">'+
+        '<b>iPhone / iPad：</b>用 Safari 打开，点「分享」→「添加到主屏幕」。<br>'+
+        '<b>安卓手机 / 平板：</b>用 Chrome 打开，点右上角菜单 →「添加到主屏幕」。<br>'+
+        '加完以后桌面会有一个图标，打开方式和 App 一样。'+
+      '</p>'+
+      '<p class="help">第一次打开需要能连网（如果是从链接打开）；之后页面本身可以直接用。数据不会上传，也不会有广告。</p>'+
+    '</div>'+
+
+    '<div class="sheet" style="margin-top:14px">'+
+      '<div class="about">'+
+        '<b>名将之路</b> · 给 5–9 年级的作业计划本<br>'+
+        '没有排名、没有红色警告。战功只是一匹陪你走完的马，不是分数。<br>'+
+        '数据只存在这台设备的浏览器里，不上传任何服务器。'+
+      '</div>'+
+    '</div>'+
+  '</section>';
+}
+
+/* ================= 弹层基础 ================= */
+var sheetOpen=false;
+function openSheet(html,center){
+  sheetOpen=true;
+  document.getElementById('sheetRoot').innerHTML=
+    '<div class="backdrop'+(center?' center':'')+'" data-backdrop="1"><div class="sheetbox">'+
+    (center?'':'<div class="grab"></div>')+html+'</div></div>';
+  document.body.style.overflow='hidden';
+}
+function closeSheet(){
+  if(timer&&timer.running)pauseTimer(true);
+  if(timer){timer=null;clearInterval(timerInt);timerInt=null;}
+  sheetOpen=false;
+  document.getElementById('sheetRoot').innerHTML='';
+  document.body.style.overflow='';
+}
+function sheetHeader(title,sub){
+  return '<div class="sheet-h"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+
+    '<button class="xbtn" data-act="close" aria-label="关闭">✕</button></div>';
+}
+
+/* ================= 新增 / 编辑任务 ================= */
+function editorHTML(task){
+  var isEdit=!!task;
+  var t=task||{subject:store.settings.subjects[0].name,desc:'',est:30,type:'written'};
+  var subChips=store.settings.subjects.map(function(s){
+    return '<button class="chip subchip'+(s.name===t.subject?' is-on':'')+'" data-act="pick-sub" data-name="'+esc(s.name)+'">'+
+      '<i class="sw" style="background:'+s.color+'"></i>'+esc(s.name)+'</button>';
+  }).join('');
+  var estVals=[10,15,20,25,30,40,45,60,90];
+  var estChips=estVals.map(function(v){
+    return '<button class="chip'+(v===t.est?' is-on':'')+'" data-act="pick-est" data-v="'+v+'">'+v+'′</button>';
+  }).join('');
+  var types=Object.keys(TYPES).map(function(k){
+    return '<button class="chip'+(k===t.type?' is-on':'')+'" data-act="pick-type" data-v="'+k+'">'+TYPES[k]+'</button>';
+  }).join('');
+
+  return sheetHeader(isEdit?'修改这个任务':'加一个任务',isEdit?'改完记得保存':'先估一个时间，估不准也没关系')+
+  '<div class="field"><label>科目</label><div class="chips">'+subChips+'</div></div>'+
+  '<div class="field"><label>具体做什么（可以不写）</label>'+
+    '<input class="inp" id="fDesc" maxlength="40" placeholder="比如：练习册 P32、背 Unit 3 单词" value="'+esc(t.desc||'')+'"></div>'+
+  '<div class="field"><label>大概要多久</label>'+
+    '<div class="chips" style="margin-bottom:10px">'+estChips+'</div>'+
+    '<div class="numrow"><button class="navbtn" data-act="est-minus">−</button>'+
+      '<input class="inp" id="fEst" type="number" min="5" max="120" step="5" value="'+(t.est||30)+'">'+
+      '<button class="navbtn" data-act="est-plus">+</button><span style="font-size:13px;color:#8a959c">分钟</span></div>'+
+    '<p class="help" id="estHint"></p></div>'+
+  '<div class="field"><label>类型</label><div class="chips">'+types+'</div></div>'+
+  '<input type="hidden" id="fSubject" value="'+esc(t.subject)+'">'+
+  '<input type="hidden" id="fType" value="'+esc(t.type||'written')+'">'+
+  '<input type="hidden" id="fId" value="'+(t.id||'')+'">'+
+  '<button class="btn primary full" data-act="save-task">保存</button>';
+
+}
+
+/* ================= 任务菜单 ================= */
+function menuHTML(task){
+  var s=subjectOf(task.subject);
+  var canMoveUp=hasNeighbor(task,-1),canMoveDown=hasNeighbor(task,1);
+  return sheetHeader(esc(s.name)+(task.desc?' · '+esc(task.desc):''),'预估 '+(task.est||0)+' 分钟')+
+  '<div class="menu">'+
+    '<button data-act="edit" data-id="'+task.id+'">修改内容 <span class="mi">科目 · 时长 · 描述</span></button>'+
+    (task.status!=='done'?'<button data-act="finish" data-id="'+task.id+'">直接标记完成 <span class="mi">不用计时</span></button>':
+      '<button data-act="reset" data-id="'+task.id+'">改回待开始 <span class="mi">记录清空</span></button>')+
+    (task.status!=='postponed'?'<button data-act="postpone" data-id="'+task.id+'">标记为延后 <span class="mi">并写下原因</span></button>':'')+
+    '<button data-act="move" data-id="'+task.id+'" data-dir="-1"'+(canMoveUp?'':' disabled style="opacity:.45"')+'>上移一位</button>'+
+    '<button data-act="move" data-id="'+task.id+'" data-dir="1"'+(canMoveDown?'':' disabled style="opacity:.45"')+'>下移一位</button>'+
+    '<button class="danger" data-act="del" data-id="'+task.id+'">删除这个任务</button>'+
+  '</div>'+
+  '<p class="help">顺序不是固定的，改顺序不用有负担。</p>';
+}
+function hasNeighbor(task,dir){
+  var list=tasksOf(task.date);
+  var i=list.findIndex(function(x){return x.id===task.id});
+  var j=i+dir;
+  return i>=0&&j>=0&&j<list.length;
+}
+
+/* ================= 计时 ================= */
+function fmtClock(sec){
+  var m=Math.floor(sec/60);
+  return (m<10?'0'+m:String(m))+':'+pad(sec%60);
+}
+function timerHTML(task){
+  var s=subjectOf(task.subject);
+  var sec=task.elapsed||0;
+  return sheetHeader(esc(s.name)+(task.desc?' · '+esc(task.desc):''),'预估 '+(task.est||0)+' 分钟')+
+  (store.settings.gameMode?rideHTML(task):'')+
+  '<div class="clockwrap"><div class="clock" id="clockV">'+fmtClock(sec)+'</div>'+
+  '<div class="clock-sub" id="clockSub">'+(sec>0?'上次停在这里，可以接着计时':'准备好了就开始')+'</div></div>'+
+  '<div class="timerbtns">'+
+    '<button class="bigbtn go" id="btnMain" data-act="t-toggle">开始</button>'+
+    '<button class="bigbtn stop" data-act="t-finish">结束并记录</button>'+
+  '</div>'+
+  '<div class="tomatoline"><div class="t">休息提醒<i style="display:none"></i><span>连续写 '+store.settings.tomatoMin+' 分钟，就歇 '+store.settings.restMin+' 分钟</span></div>'+
+    '<button class="switch'+(store.settings.restOn?' on':'')+'" data-act="toggle-rest" aria-label="休息提醒开关" aria-pressed="'+(store.settings.restOn?'true':'false')+'"><i></i></button>'+
+  '</div>'+
+  '<button class="linkline" data-act="t-manual">没用计时器？手动填一个用时</button>'+
+  '<button class="linkline" data-act="t-postpone" style="color:#b9803e">这次先不做了，标记延后</button>'+
+  '<p class="help" style="text-align:center">计时只是帮你看清时间，不是倒计时比赛。</p>';
+}
+
+function startTimer(id){
+  var task=findTask(id);
+  if(!task)return;
+  timer={id:id,sec:task.elapsed||0,base:task.elapsed||0,running:false,startTs:0,
+    est:Math.max(1,task.est||30),
+    beaconCount:Math.min(8,Math.floor(Math.max(0,(Math.max(1,task.est||30)-1))/15)),
+    nextRest:Math.floor((task.elapsed||0)/(store.settings.tomatoMin*60)+1)*store.settings.tomatoMin*60};
+  if(task.status!=='done'){
+    task.estSnapshot=task.est;
+    save();
+  }
+  openSheet(timerHTML(task));
+  setMainBtn();
+  updateClock(timer.sec,true);
+  updateRidePath(timer.sec);
+}
+function setMainBtn(){
+  var b=document.getElementById('btnMain');
+  if(!b)return;
+  if(timer&&timer.running){b.textContent='暂停';b.className='bigbtn pause';}
+  else{b.textContent=(timer&&timer.sec>0)?'继续':'开始';b.className='bigbtn go';}
+}
+function updateClock(sec,resetSub){
+  var c=document.getElementById('clockV');
+  if(c)c.textContent=fmtClock(sec);
+  if(c)c.classList.toggle('is-run',!!(timer&&timer.running));
+  var sub=document.getElementById('clockSub');
+  if(sub&&resetSub){
+    if(timer&&timer.running)sub.textContent='正在计时';
+    else if(sec>0)sub.textContent='已计 '+Math.round(sec/60)+' 分钟';
+  }
+}
+function tick(){
+  if(!timer)return;
+  var sec=timer.base+(timer.running?Math.floor((Date.now()-timer.startTs)/1000):0);
+  timer.sec=sec;
+  updateClock(sec,false);
+  updateRidePath(sec);
+  var block=store.settings.tomatoMin*60;
+  if(timer.running&&store.settings.restOn&&sec>=timer.nextRest){
+    timer.nextRest=Math.floor(sec/block+1)*block;
+    pauseTimer(false);
+    openRest();
+  }
+}
+function pauseTimer(silent){
+  if(!timer)return;
+  timer.base=timer.sec;timer.running=false;
+  var t=findTask(timer.id);
+  if(t){t.elapsed=timer.sec;save();}
+  clearInterval(timerInt);timerInt=null;
+  setMainBtn();
+  updateRidePath(timer.sec);
+  var sub=document.getElementById('clockSub');
+  if(sub)sub.textContent='已计 '+Math.round(timer.sec/60)+' 分钟，可以随时继续';
+  if(!silent)updateClock(timer.sec,false);
+}
+function resumeTimer(){
+  if(!timer)return;
+  timer.startTs=Date.now();timer.running=true;
+  clearInterval(timerInt);
+  timerInt=setInterval(tick,1000);
+  var tk=findTask(timer.id);
+  if(tk&&tk.status!=='done'){tk.status='doing';save();render();}
+  setMainBtn();
+  updateRidePath(timer.sec);
+  var c=document.getElementById('clockV');if(c)c.classList.add('is-run');
+  var sub=document.getElementById('clockSub');if(sub)sub.textContent='正在计时';
+}
+
+/* 休息层 */
+function openRest(){
+  var secLeft=store.settings.restMin*60;
+  var layer=document.createElement('div');
+  layer.className='backdrop center';layer.id='restLayer';
+  layer.innerHTML='<div class="restbox"><h3>歇一会儿</h3>'+
+    '<p>你已经连着写了 '+store.settings.tomatoMin+' 分钟。<br>站起来走两步，看看远处。</p>'+
+    '<div class="resttime" id="restTime">'+pad(Math.floor(secLeft/60))+':00</div>'+
+    '<div class="r-actions"><button class="btn plain full" data-act="rest-skip">跳过了，继续写</button></div></div>';
+  document.body.appendChild(layer);
+  layer.addEventListener('click',function(e){
+    if(e.target===layer)closeRest(true);
+  });
+  clearInterval(restInt);
+  restInt=setInterval(function(){
+    secLeft--;
+    var el=document.getElementById('restTime');
+    if(el)el.textContent=pad(Math.floor(Math.max(secLeft,0)/60))+':'+pad(Math.max(secLeft,0)%60);
+    if(secLeft<=0){clearInterval(restInt);closeRest(true);}
+  },1000);
+}
+function closeRest(autoResume){
+  clearInterval(restInt);restInt=null;
+  var l=document.getElementById('restLayer');
+  if(l)l.remove();
+  if(autoResume&&timer&&timer.id&&sheetOpen){
+    resumeTimer();toast('休息结束，接着来吧');
+  }
+}
+
+/* ================= 完成 / 延后 ================= */
+function finishHTML(task,mode){
+  var guess=task.elapsed?Math.max(1,Math.round(task.elapsed/60)):(task.actual||task.est||30);
+  var m=(mode==='manual')?'manual':'timed';
+  return sheetHeader('记下实际用时',esc(subjectOf(task.subject).name)+(task.desc?' · '+esc(task.desc):''))+
+  '<div class="field"><label>这一次实际花了多久</label>'+
+    '<div class="numrow"><button class="navbtn" data-act="act-minus">−</button>'+
+      '<input class="inp" id="actIn" type="number" min="1" max="300" step="5" value="'+guess+'">'+
+      '<button class="navbtn" data-act="act-plus">+</button><span style="font-size:13px;color:#8a959c">分钟</span></div>'+
+    '<p class="help">预估 '+(task.est||0)+' 分钟。比预估快或慢都正常。</p></div>'+
+  '<input type="hidden" id="fMode" value="'+m+'">'+
+  '<button class="btn primary full" data-act="save-finish" data-id="'+task.id+'">就是这个数，完成</button>'+
+  '<button class="linkline" data-act="close">再想想，先不提交</button>';
+}
+function postponeHTML(task){
+  var chips=REASONS.map(function(r){
+    return '<button class="chip" data-act="reason" data-v="'+esc(r)+'">'+esc(r)+'</button>';
+  }).join('');
+  return sheetHeader('这次先不做，标记延后',esc(subjectOf(task.subject).name)+' · 预估 '+(task.est||0)+' 分钟')+
+  '<div class="field"><label>主要是什么原因（选一个）</label><div class="chips">'+chips+'</div></div>'+
+  '<input class="inp" id="reasonIn" maxlength="24" placeholder="也可以自己写一句" style="margin-bottom:16px">'+
+  '<button class="btn warn full" data-act="save-postpone" data-id="'+task.id+'">确认延后</button>'+
+  '<p class="help">延后不是失败。知道为什么延后，下次排计划就有数了。</p>';
+}
+
+/* ================= 全局点击 ================= */
+document.addEventListener('click',function(e){
+  var backdrop=e.target.closest('[data-backdrop]');
+  if(backdrop&&e.target===backdrop){closeSheet();return;}
+  var el=e.target.closest('[data-act]');
+  if(!el)return;
+  var act=el.getAttribute('data-act');
+
+  /* 导航 */
+  if(act==='tab'){
+    ui.tab=el.getAttribute('data-tab');
+    if((ui.tab==='army'||ui.tab==='cal')&&!store.settings.gameMode)ui.tab='today';
+    render();syncTabs();window.scrollTo({top:0,behavior:'auto'});
+    return;
+  }
+  if(act==='jy'){ui.jyOffset++;render();return;}
+  if(act==='cal-prev'){ui.calOffset--;render();return;}
+  if(act==='cal-next'){ui.calOffset++;render();return;}
+  if(act==='cal-home'){ui.calOffset=0;render();return;}
+  if(act==='cal-day'){
+    var cd=el.getAttribute('data-d');
+    if(cd){ui.date=cd;ui.tab='today';render();syncTabs();window.scrollTo({top:0,behavior:'auto'});}
+    return;
+  }
+  if(act==='toggle-game'){
+    store.settings.gameMode=!store.settings.gameMode;
+    if(!store.settings.gameMode&&(ui.tab==='army'||ui.tab==='cal'))ui.tab='today';
+    save();render();syncTabs();
+    toast(store.settings.gameMode?'三国模式开了，今天出发吧':'三国模式关掉了，回到记录本');
+    return;
+  }
+  if(act==='day-prev'){ui.date=addDays(ui.date,-1);render();return;}
+  if(act==='day-next'){ui.date=addDays(ui.date,1);render();return;}
+  if(act==='week-prev'){ui.weekOffset--;render();return;}
+  if(act==='week-next'){ui.weekOffset++;render();return;}
+
+  /* 任务表单 */
+  if(act==='add'){openSheet(editorHTML(null));updateEstHint();return;}
+  if(act==='pick-sub'){
+    var sub=el.getAttribute('data-name');
+    document.getElementById('fSubject').value=sub;
+    var all=document.querySelectorAll('[data-act="pick-sub"]');
+    for(var i=0;i<all.length;i++)all[i].classList.toggle('is-on',all[i]===el);
+    return;
+  }
+  if(act==='pick-est'){
+    document.getElementById('fEst').value=el.getAttribute('data-v');
+    var es=document.querySelectorAll('[data-act="pick-est"]');
+    for(var j=0;j<es.length;j++)es[j].classList.toggle('is-on',Number(es[j].getAttribute('data-v'))===Number(el.getAttribute('data-v')));
+    updateEstHint();return;
+  }
+  if(act==='pick-type'){
+    document.getElementById('fType').value=el.getAttribute('data-v');
+    var ts=document.querySelectorAll('[data-act="pick-type"]');
+    for(var k=0;k<ts.length;k++)ts[k].classList.toggle('is-on',ts[k]===el);
+    return;
+  }
+  if(act==='est-minus'||act==='est-plus'){
+    var inp=document.getElementById('fEst');
+    var v=Number(inp.value||0)+(act==='est-plus'?5:-5);
+    inp.value=Math.max(5,Math.min(120,v));updateEstHint();return;
+  }
+  if(act==='act-minus'||act==='act-plus'){
+    var ai=document.getElementById('actIn');
+    var av=Number(ai.value||0)+(act==='act-plus'?5:-5);
+    ai.value=Math.max(1,Math.min(300,av));return;
+  }
+  if(act==='save-task'){saveTaskForm();return;}
+  if(act==='tips-ok'){store.settings.tipsSeen=true;save();render();return;}
+
+  /* 菜单类 */
+  if(act==='menu'){var m=findTask(el.getAttribute('data-id'));if(m)openSheet(menuHTML(m));return;}
+  if(act==='close'){closeSheet();render();return;}
+  if(act==='del'){
+    var dt=findTask(el.getAttribute('data-id'));
+    if(dt&&window.confirm('删除这一个任务？删除后不能恢复。')){
+      store.tasks=store.tasks.filter(function(x){return x.id!==dt.id});
+      save();closeSheet();render();toast('已删除');
+    }
+    return;
+  }
+  if(act==='move'){
+    var mt=findTask(el.getAttribute('data-id'));
+    var dir=Number(el.getAttribute('data-dir'));
+    if(mt){
+      var arr=tasksOf(mt.date);
+      var idx=arr.findIndex(function(x){return x.id===mt.id});
+      var ni=idx+dir;
+      if(ni>=0&&ni<arr.length){
+        var other=arr[ni];
+        var tmp=mt.order;mt.order=other.order;other.order=tmp;
+        arr.forEach(function(x,n){x.order=n});save();
+      }
+    }
+    closeSheet();render();toast('顺序已调整');return;
+  }
+  if(act==='reset'){
+    var rt=findTask(el.getAttribute('data-id'));
+    if(rt){rt.status='todo';rt.actual=null;rt.elapsed=0;rt.finishedAt=null;save();closeSheet();render();toast('已改回待开始');}
+    return;
+  }
+  if(act==='edit'){
+    var et=findTask(el.getAttribute('data-id'));
+    if(et)openSheet(editorHTML(et));updateEstHint();
+    return;
+  }
+  if(act==='finish'){
+    var ft=findTask(el.getAttribute('data-id'));
+    if(ft)openSheet(finishHTML(ft,'timed'));
+    return;
+  }
+  if(act==='postpone'){
+    var pt=findTask(el.getAttribute('data-id'));
+    if(pt)openSheet(postponeHTML(pt));
+    return;
+  }
+  if(act==='reason'){
+    document.getElementById('reasonIn').value=el.getAttribute('data-v');
+    var rs=document.querySelectorAll('[data-act="reason"]');
+    for(var r=0;r<rs.length;r++)rs[r].classList.toggle('is-on',rs[r]===el);
+    return;
+  }
+  if(act==='save-postpone'){
+    var sid=el.getAttribute('data-id');
+    var st2=findTask(sid);
+    var reason=document.getElementById('reasonIn').value.trim()||'暂时没写原因';
+    if(st2){
+      st2.status='postponed';st2.reason=reason;
+      if(timer&&timer.id===sid){st2.elapsed=timer.sec;timer=null;clearInterval(timerInt);timerInt=null;}
+      save();closeSheet();render();toast('已记下，这次延后了');
+    }
+    return;
+  }
+  if(act==='save-finish'){
+    var fid=el.getAttribute('data-id');
+    var ff=findTask(fid);
+    var aval=Math.max(1,Math.round(Number(document.getElementById('actIn').value)||1));
+    var modeEl=document.getElementById('fMode');
+    var fmode=modeEl?modeEl.value:'timed';
+    if(ff){
+      var res=settle(ff,aval,fmode);
+      ff.status='done';ff.actual=aval;ff.finishedAt=Date.now();ff.elapsed=0;
+      ff.manual=(fmode==='manual');
+      if(timer&&timer.id===fid){timer=null;clearInterval(timerInt);timerInt=null;}
+      if(store.settings.gameMode){
+        ff.rewarded=true;
+        var given=addXp(res.xp,res.label+' · '+(ff.subject||''),ff.date,res.judge);
+        if(res.bonus===20)store.player.shenji[weekStart(todayStr())]=true;
+        checkBanshi(ff.date);
+        checkCampaign(weekStart(todayStr()));
+        save();render();
+        openSheet(reportHTML(ff,res,given));
+        maybeAutoBackup();
+      }else{
+        ff.rewarded=true;save();closeSheet();render();
+        var d=aval-(ff.est||0);
+        toast(d>0?('记下了，比预估多用 '+d+' 分钟'):(d<0?('记下了，比预估早 '+(-d)+' 分钟'):'记下了，估得很准'));
+        maybeAutoBackup();
+      }
+    }
+    return;
+  }
+  if(act==='close-report'){closeSheet();render();return;}
+
+  /* 计时 */
+  if(act==='timer'){startTimer(el.getAttribute('data-id'));return;}
+  if(act==='t-toggle'){
+    if(!timer)return;
+    if(timer.running)pauseTimer(false);else resumeTimer();
+    return;
+  }
+  if(act==='t-finish'){
+    if(!timer)return;
+    var tk=findTask(timer.id);
+    if(timer.running)pauseTimer(false);
+    if(tk){tk.elapsed=timer.sec;}
+    openSheet(finishHTML(tk||{id:timer.id,est:0,subject:'',desc:''},'timed'));
+    return;
+  }
+  if(act==='t-manual'){
+    var mk=findTask(timer.id);
+    if(mk)openSheet(finishHTML(mk,'manual'));
+    return;
+  }
+  if(act==='t-postpone'){
+    var pk=findTask(timer.id);
+    if(pk)openSheet(postponeHTML(pk));
+    return;
+  }
+  if(act==='toggle-rest'){
+    store.settings.restOn=!store.settings.restOn;save();
+    var sw=document.querySelectorAll('[data-act="toggle-rest"]');
+    for(var q=0;q<sw.length;q++){
+      sw[q].classList.toggle('on',store.settings.restOn);
+      sw[q].setAttribute('aria-pressed',store.settings.restOn?'true':'false');
+    }
+    return;
+  }
+  if(act==='rest-skip'){closeRest(true);return;}
+
+  /* 周复盘 */
+  if(act==='save-ref'){
+    var ws=addDays(weekStart(todayStr()),ui.weekOffset*7);
+    var txt=document.getElementById('refIn').value.trim();
+    if(!txt){toast('先写一句吧');return;}
+    store.refs[ws]=txt;
+    if(store.settings.gameMode&&!store.player.reviews[ws]){
+      addXp(50,'复盘 · '+ws,'','复盘');
+      store.player.reviews[ws]=true;
+      checkCampaign(ws);
+      save();render();
+      openSheet(reportHTML(null,{xp:50,label:'复盘已完成',judge:'',est:0,actual:0,detail:'写下这一周的一句话'},50));
+      maybeAutoBackup();
+      return;
+    }
+    save();render();toast('这句话存好了');
+    return;
+  }
+  if(act==='copy-week'){copyWeekSummary();return;}
+
+  /* 设置 */
+  if(act==='tomato-plus'||act==='tomato-minus'){
+    store.settings.tomatoMin=Math.max(10,Math.min(60,store.settings.tomatoMin+(act==='tomato-plus'?5:-5)));
+    save();render();return;
+  }
+  if(act==='rest-plus'||act==='rest-minus'){
+    store.settings.restMin=Math.max(3,Math.min(20,store.settings.restMin+(act==='rest-plus'?1:-1)));
+    save();render();return;
+  }
+  if(act==='add-sub'){
+    var ns=document.getElementById('newSub');
+    var name=ns.value.trim();
+    if(!name){toast('先写个科目名');return;}
+    var exists=store.settings.subjects.some(function(s){return s.name===name});
+    if(exists){toast('这个科目已经有了');return;}
+    var color=SUB_COLORS[store.settings.subjects.length%SUB_COLORS.length];
+    store.settings.subjects.push({name:name,color:color});
+    save();render();toast('已加上 '+name);
+    return;
+  }
+  if(act==='del-sub'){
+    var dn=el.getAttribute('data-name');
+    var used=store.tasks.some(function(t){return t.subject===dn});
+    if(used){toast('已经有任务用了这个科目，先不改');return;}
+    if(store.settings.subjects.length<=1){toast('至少留一个科目');return;}
+    store.settings.subjects=store.settings.subjects.filter(function(s){return s.name!==dn});
+    save();render();return;
+  }
+  if(act==='export'){exportData({});render();return;}
+  if(act==='bk-every'){
+    var v=Number(el.getAttribute('data-v'));
+    if(v===0){store.settings.backup.auto=false;}
+    else{store.settings.backup.auto=true;store.settings.backup.every=v;}
+    save();render();toast(store.settings.backup.auto?('已设为每 '+v+' 天自动备份'):'自动备份关掉了，记得自己点「现在存一份」');
+    return;
+  }
+  if(act==='import'){document.getElementById('importFile').click();return;}
+  if(act==='clear'){
+    if(window.confirm('全部任务、记录、战功和反思都会清空，且无法恢复。确定吗？')){
+      if(store.tasks.length||store.player.xp)exportData({tag:'清空前快照'});
+      store.tasks=[];store.refs={};
+      store.player={xp:0,rewarded:{},dailyXp:{},campaigns:{},banshi:{},reviews:{},shenji:{},log:[]};
+      save();render();toast('已清空');
+    }
+    return;
+  }
+});
+
+function updateEstHint(){
+  var h=document.getElementById('estHint');
+  if(!h)return;
+  var v=Number(document.getElementById('fEst').value||0);
+  if(!v){h.textContent='';return;}
+  if(v>=90){h.className='help warn';h.textContent='超过 90 分钟的任务，建议拆成两段，中间歇一下。';}
+  else if(v>=45){h.className='help';h.textContent='这个时长可以中途休息一次再继续。';}
+  else{h.className='help';h.textContent='';}
+}
+
+function saveTaskForm(){
+  var subj=document.getElementById('fSubject').value;
+  var desc=document.getElementById('fDesc').value.trim();
+  var est=Math.max(5,Math.min(120,Math.round(Number(document.getElementById('fEst').value)||20)));
+  var type=document.getElementById('fType').value;
+  var id=document.getElementById('fId').value;
+  if(id){
+    var t=findTask(id);
+    if(t){if(t.est!==est)t.estSnapshot=null;t.subject=subj;t.desc=desc;t.est=est;t.type=type;save();}
+    closeSheet();render();toast('改好了');
+  }else{
+    var nt={id:uid(),date:ui.date,subject:subj,desc:desc,est:est,type:type,
+      status:'todo',actual:null,reason:null,elapsed:0,order:nextOrder(ui.date),created:Date.now(),finishedAt:null};
+    store.tasks.push(nt);save();closeSheet();render();toast('加好了，'+est+' 分钟');
+  }
+}
+
+/* 记录输入变化：范围提示 */
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='fEst')updateEstHint();
+});
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='importFile'&&e.target.files&&e.target.files[0])importData(e.target.files[0]);
+});
+
+/* ================= 备份（防丢） ================= */
+function backupDays(){
+  var b=store.settings.backup;
+  if(!b.lastAt)return null;
+  return Math.floor((Date.now()-b.lastAt)/86400000);
+}
+function backupWhenText(){
+  var d=backupDays();
+  if(d===null)return '还没备份过';
+  if(d<=0)return '今天存过一份';
+  return d+' 天前存过一份';
+}
+function backupLate(){
+  var b=store.settings.backup,d=backupDays();
+  if(!b.auto)return false;
+  return d===null?store.tasks.length>=3:d>=b.every+2;
+}
+function dataCounts(){
+  var days={};
+  store.tasks.forEach(function(t){days[t.date]=1});
+  return {tasks:store.tasks.length,done:store.tasks.filter(function(t){return t.status==='done'}).length,
+    days:Object.keys(days).length,xp:store.player.xp};
+}
+function backupCardHTML(){
+  var b=store.settings.backup,d=backupDays(),c=dataCounts();
+  var late=(d===null)||d>=b.every;
+  var opts=[[1,'每天'],[7,'每周'],[30,'每月'],[0,'关闭']];
+  var chips=opts.map(function(o){
+    var on=b.auto&&b.every===o[0];
+    if(o[0]===0)on=!b.auto;
+    return '<button class="chip'+(on?' is-on':'')+'" data-act="bk-every" data-v="'+o[0]+'">'+o[1]+'</button>';
+  }).join('');
+  return '<div class="bkcard'+(late?' is-late':'')+'">'+
+    '<div class="bkrow"><span>本机记录</span><b>'+c.tasks+' 项作业 · '+c.days+' 天 · 战功 '+c.xp+'</b></div>'+
+    '<div class="bkrow"><span>最近备份</span><b'+(late?' class="amber"':'')+'>'+backupWhenText()+'</b></div>'+
+    '<div class="bkrow"><span>还要备份吗</span><div class="bksub">'+chips+'</div></div>'+
+    '<p class="bkhelp">备份是一个 JSON 文件，存在「下载」文件夹里，<b>清浏览器数据不会碰到它</b>。清空或换设备后，用「从备份恢复」读回来，战功和军衔一起回来。</p>'+
+  '</div>';
+}
+function exportData(opts){
+  opts=opts||{};
+  var data={app:'名将之路',version:2,exportedAt:new Date().toISOString(),
+    tasks:store.tasks,settings:store.settings,refs:store.refs,player:store.player};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  var tag=opts.tag||'备份';
+  a.href=url;a.download='名将之路'+tag+'-'+todayStr()+(opts.auto?'':'-'+pad(new Date().getHours())+pad(new Date().getMinutes()))+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url)},2000);
+  store.settings.backup.lastAt=Date.now();save();
+  toast(opts.auto?'已自动存一份备份到「下载」文件夹':'备份文件已存到「下载」文件夹');
+}
+function maybeAutoBackup(){
+  var b=store.settings.backup;
+  if(!b.auto)return;
+  if(!store.tasks.length&&!store.player.xp)return;
+  var d=backupDays();
+  if(d!==null&&d<b.every)return;
+  exportData({auto:true});
+}
+function importData(file){
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var d=JSON.parse(reader.result);
+      if(!d||!Array.isArray(d.tasks))throw new Error('bad');
+      if(!window.confirm('导入会覆盖当前全部记录，继续吗？'))return;
+      if(store.tasks.length||store.player.xp)exportData({tag:'导入前快照'});
+      store.tasks=d.tasks.map(function(t){
+        return {id:t.id||uid(),date:t.date,subject:t.subject,desc:t.desc||'',est:t.est||30,type:t.type||'written',
+          status:t.status||'todo',actual:t.actual==null?null:t.actual,reason:t.reason||null,
+          elapsed:t.elapsed||0,order:t.order||0,created:t.created||Date.now(),finishedAt:t.finishedAt||null,
+          rewarded:!!t.rewarded,estSnapshot:t.estSnapshot==null?null:t.estSnapshot};
+      });
+      if(d.settings&&Array.isArray(d.settings.subjects))store.settings=d.settings;
+      store.refs=d.refs||{};
+      if(d.player&&typeof d.player.xp==='number'){
+        store.player={
+          xp:d.player.xp||0,
+          rewarded:d.player.rewarded||{},
+          dailyXp:d.player.dailyXp||{},
+          campaigns:d.player.campaigns||{},
+          banshi:d.player.banshi||{},
+          reviews:d.player.reviews||{},
+          shenji:d.player.shenji||{},
+          log:Array.isArray(d.player.log)?d.player.log.slice(0,40):[]
+        };
+      }
+      if(!store.settings.backup||typeof store.settings.backup!=='object')store.settings.backup={auto:true,every:7,lastAt:0};
+      store.settings.backup.lastAt=Date.now();
+      save();render();toast('导入成功，记录回来了');
+    }catch(err){toast('这个文件读不出来，换一个试试')}
+  };
+  reader.readAsText(file,'utf-8');
+}
+
+/* ================= 周小结复制 ================= */
+function copyWeekSummary(){
+  var ws=addDays(weekStart(todayStr()),ui.weekOffset*7);
+  var we=addDays(ws,6);
+  var s=parseDate(ws),e=parseDate(we);
+  var list=store.tasks.filter(function(t){return t.date>=ws&&t.date<=we});
+  var done=list.filter(function(t){return t.status==='done'});
+  var est=sum(list,function(t){return t.est||0});
+  var act=sum(done,function(t){return t.actual||0});
+  var byType={},n={};
+  done.forEach(function(t){
+    var k=t.type||'written';
+    byType[k]=(byType[k]||0)+((t.actual||0)-(t.est||0));n[k]=(n[k]||0)+1;
+  });
+  var worst='',worstAvg=-999;
+  Object.keys(byType).forEach(function(k){
+    var avg=Math.round(byType[k]/n[k]);
+    if(avg>worstAvg){worstAvg=avg;worst=k;}
+  });
+  var ref=store.refs[ws]||'';
+  var txt='【名将之路】'+(s.getMonth()+1)+'.'+s.getDate()+'–'+(e.getMonth()+1)+'.'+e.getDate()+'\n'+
+    '计划 '+list.length+' 项，完成 '+done.length+' 项；预估合计 '+est+' 分钟，实际合计 '+act+' 分钟'+
+    (done.length?('，'+(act-est>0?'多用 '+(act-est)+' 分钟':(act-est<0?'早 '+(-act-est)+' 分钟':'基本一致'))):'')+'\n'+
+    (worst?('最容易超时：'+(TYPES[worst]||'书面')+'类（平均'+(worstAvg>0?'多用 '+worstAvg:worstAvg<0?'早 '+(-worstAvg):'刚好')+' 分钟）\n'):'')+
+    (ref?('我的小结：'+ref):'');
+  var done2=function(){toast('已复制，可以粘贴给家长或自己留存')};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done2,function(){fallbackCopy(txt,done2)});
+  }else fallbackCopy(txt,done2);
+}
+function fallbackCopy(txt,cb){
+  var ta=document.createElement('textarea');
+  ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb();}catch(e){toast('复制没成功，可以手动截图')}
+  document.body.removeChild(ta);
+}
+
+/* ================= 启动 ================= */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&sheetOpen)closeSheet();
+});
+load();
+render();
+if(!store.settings.tipsSeen){/* 提示卡片由首页渲染 */}
+
+})();
+</script>
+</body>
+</html>
