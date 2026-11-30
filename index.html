@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>名将之路 · 我的作业计划本</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="名将之路">
 <meta name="theme-color" content="#101613">
@@ -575,6 +576,21 @@ body::before{
 /* 任务行 */
 .task{border-bottom:1px solid rgba(197,154,73,.22)}
 .mainbtn{border-radius:9px}
+/* 科目标签：墨底米字 + 科目色小点，浅纸/深墨/系统强暗任何情况下都读得清 */
+.tag,.subtag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(180deg,#3b574c,#24382f);
+  color:#f6ead0;border:1px solid rgba(197,154,73,.45);border-radius:7px;
+  font-weight:700;
+}
+.tag{padding:3px 8px 3px 7px}
+.subtag{padding:6px 8px 6px 9px}
+.tag .dot,.subtag .dot{width:7px;height:7px;border-radius:2px;flex:0 0 auto;display:block}
+.subtag button{background:rgba(255,255,255,.18);color:#f6ead0}
+/* 弹层里的 −/+ 步进键（原来沿用了顶栏的浅金字，压在宣纸上几乎看不见） */
+.sheet .navbtn,.numrow .navbtn{
+  background:#fffdf5;border-color:#cfbf9f;color:var(--gold-deep);
+}
 .task.is-done .task-desc{color:var(--ink3);text-decoration:line-through rgba(138,127,104,.5)}
 /* 底部导航：墨底金线 */
 .tabbar{
@@ -746,7 +762,7 @@ body::before{
 .wkhead .wl{font-size:12px;color:#5d5344}
 .wkhead .wl b{font-family:var(--kai);color:var(--ink);font-weight:400;letter-spacing:.05em;margin-right:4px}
 .wkhead .wr{font-family:var(--serif);font-size:15px;color:var(--red);white-space:nowrap}
-.wkhead .wr.zero{color:#a89a80}
+.wkhead .wr.zero{color:#6b5c3e}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .cal-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 3px 6px;font-size:10.5px;color:#9a8b71;text-align:center;letter-spacing:.06em}
 .cal-d{border-radius:7px;min-height:40px;padding:4px 1px 3px;display:flex;flex-direction:column;
@@ -772,6 +788,52 @@ body::before{
 .jy:active{transform:translateY(1px)}
 .jy-t{font-family:var(--kai);font-size:14.5px;line-height:1.62;color:#332b1f;letter-spacing:.02em}
 .jy-s{text-align:right;font-family:var(--kai);font-size:11.5px;color:rgba(168,56,43,.88);margin-top:3px;letter-spacing:.1em}
+
+/* ===== 自号 / 军令 / 体验 ===== */
+.hero-alias{font-family:var(--kai);font-size:12px;color:var(--red);letter-spacing:.04em;opacity:.92}
+.linkmini{background:none;border:0;padding:0;margin-left:4px;font-family:var(--kai);font-size:11px;
+  color:#8a6314;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.oathcard{background:#f7eeda;border-radius:12px;padding:11px 13px 12px;margin-top:12px;cursor:pointer;
+  border-left:3px solid rgba(168,56,43,.62);box-shadow:inset 0 0 0 1px rgba(197,154,73,.26)}
+.oathcard:active{transform:translateY(1px)}
+.oc-lab{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--kai);
+  font-size:12px;color:#6c6152;letter-spacing:.1em;margin-bottom:5px}
+.oc-lab span{font-size:10.5px;color:#7a6a4f;letter-spacing:.02em}
+.oc-txt{font-family:var(--kai);font-size:14.5px;line-height:1.7;color:#332b1f;letter-spacing:.02em}
+.oc-txt.empty{color:#7a6a4f;font-size:12.5px;line-height:1.6}
+
+.trial-row{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid rgba(197,154,73,.2)}
+.trial-row:last-of-type{border-bottom:0}
+.tr-main{flex:1 1 auto;min-width:0}
+.tr-main b{display:block;font-family:var(--kai);font-size:14px;color:#332b1f;letter-spacing:.03em}
+.tr-main span{display:block;font-size:11px;color:#8a7c63;margin-top:2px}
+.tr-edit{background:none;border:0;padding:0 0 0 6px;font-family:var(--kai);font-size:10.5px;color:#6b5c3e;
+  text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.tr-act{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.tr-tag{font-size:11px;color:#8a7c63;white-space:nowrap}
+.tr-tag.pend{color:#b9803e}
+.tr-tag.ok{color:var(--red)}
+.tr-btn{font-family:var(--kai);font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer;
+  border:1px solid rgba(120,100,60,.35);background:rgba(255,255,255,.4);color:#5d5344}
+.tr-btn.go{background:var(--red);border-color:var(--red);color:#fdf0d6}
+.trial-row.done .tr-main b,.trial-row.done .tr-main span{opacity:.62}
+.tr-add{width:100%;margin-top:10px;padding:9px;border-radius:8px;cursor:pointer;
+  border:1px dashed rgba(120,100,60,.4);background:rgba(255,255,255,.28);
+  font-family:var(--kai);font-size:12.5px;color:#6c6152}
+.namerow{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(120,100,60,.3)}
+.nr-lab{font-size:11.5px;color:#7a6f5c;letter-spacing:.04em;margin-bottom:6px}
+.nr-in{display:flex;gap:8px}
+.nr-in .inp{flex:1 1 auto}
+.btn.mini{padding:0 12px;font-size:12px;letter-spacing:.06em;white-space:nowrap}
+.coinchip{font-style:normal;font-weight:400;font-size:11px;letter-spacing:.04em;color:#8a6314;
+  border:1px solid rgba(138,99,20,.42);border-radius:4px;padding:1px 5px;margin-left:2px;
+  background:rgba(255,255,255,.35);white-space:nowrap}
+.clbox{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(120,100,60,.28)}
+.cl-lab{font-size:11px;color:#8a7c63;letter-spacing:.08em;margin-bottom:4px}
+.clrow{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:#7a6f5c;line-height:1.8}
+.clrow b{font-family:var(--serif);color:#8a6314;font-weight:500}
+.report-coin{font-size:12px;color:#8a6314;letter-spacing:.06em;text-align:right;margin:-4px 2px 0 0}
+.report-coin span{color:#9c8e74}
 
 @media (max-width:340px){
   .cal-d{min-height:38px}  .cal-d .dx{font-size:11px}
@@ -899,6 +961,40 @@ function sum(arr,f){var n=0;for(var i=0;i<arr.length;i++)n+=f(arr[i]);return n}
 function pct(v,max){var r=max>0?(v/max*100):0;return Math.max(r,1.2)}
 
 /* ================= 存取 ================= */
+/* 军饷：能花掉的钱。战功只升等级，永不扣；军饷每兑一次立刻扣。金额都在这一个地方改。 */
+var COIN={
+  perTask:5,          // 完成一项任务
+  banshi:10,          // 当天收工（班师）
+  siege:[15,20,30],   // 攻下第一/二/三城
+  review:15,          // 写周复盘
+  dailyCap:60,        // 每天最多进账多少军饷（防拆任务刷币）
+  subjectCap:3,       // 同一科目同一天最多算 3 项军饷
+  legacyPerXp:0.25    // 旧存档迁移：每 4 战功补 1 军饷（一次性）
+};
+function defaultTrials(){
+  return [
+    {id:'t3',name:'陪爸爸下一盘棋，输了也不急',price:100,times:0,pending:0},
+    {id:'t6',name:'和妈妈一起做一顿饭',price:120,times:0,pending:0},
+    {id:'t2',name:'自己点一次周末晚饭',price:150,times:0,pending:0},
+    {id:'t1',name:'和爸爸一次夜骑',price:200,times:0,pending:0},
+    {id:'t7',name:'和妈妈去一次书店，随便挑一本',price:200,times:0,pending:0},
+    {id:'t8',name:'和妈妈看一场电影',price:450,times:0,pending:0},
+    {id:'t4',name:'去一次想去的展馆',price:500,times:0,pending:0},
+    {id:'t5',name:'出城看一次星星',price:800,times:0,pending:0}
+  ];
+}
+/* 版本升级：老存档只补"新加的那几条"，不动已有条目、次数和余额 */
+function mergeTrialDefaults(){
+  var v=store.player.trialsVersion||1;
+  if(v>=2)return false;
+  var have={};
+  (store.player.trials||[]).forEach(function(t){have[t.id]=1});
+  defaultTrials().forEach(function(d){
+    if(!have[d.id])store.player.trials.push({id:d.id,name:d.name,price:d.price,times:0,pending:0});
+  });
+  store.player.trialsVersion=2;
+  return true;
+}
 function load(){
   try{var t=JSON.parse(localStorage.getItem(K_TASKS)||'[]');if(Array.isArray(t))store.tasks=t;}catch(e){store.tasks=[]}
   try{var s=JSON.parse(localStorage.getItem(K_SET)||'null');if(s)store.settings=s;}catch(e){}
@@ -927,8 +1023,33 @@ function load(){
     banshi:pl.banshi||{},
     reviews:pl.reviews||{},
     shenji:pl.shenji||{},
-    log:Array.isArray(pl.log)?pl.log:[]
+    log:Array.isArray(pl.log)?pl.log:[],
+    alias:typeof pl.alias==='string'?pl.alias:'',
+    oath:typeof pl.oath==='string'?pl.oath:'',
+    coin:typeof pl.coin==='number'?pl.coin:0,
+    coinLog:Array.isArray(pl.coinLog)?pl.coinLog:[],
+    dailyCoin:pl.dailyCoin||{},
+    trialsVersion:(Array.isArray(pl.trials)&&pl.trials.length&&typeof pl.trialsVersion!=='number')?1:
+      (typeof pl.trialsVersion==='number'?pl.trialsVersion:2),
+    trials:(function(){
+      var arr=Array.isArray(pl.trials)&&pl.trials.length?pl.trials:defaultTrials();
+      return arr.map(function(t){
+        var price=typeof t.price==='number'?t.price:Math.max(50,Math.round((t.need||500)/3));
+        return {id:t.id,name:t.name,price:price,
+          times:typeof t.times==='number'?t.times:0,
+          pending:typeof t.pending==='number'?t.pending:(t.st==='pending'?1:(t.st==='done'?0:0))};
+      });
+    })()
   };
+  /* 旧存档第一次升级：按战功补发一笔军饷，之后不再补 */
+  if(typeof pl.coin!=='number'&&(pl.xp||0)>0){
+    var seed=Math.floor(pl.xp*COIN.legacyPerXp);
+    if(seed>0){
+      store.player.coin=seed;
+      store.player.coinLog.unshift({label:'开营补发',n:seed,t:Date.now()});
+    }
+  }
+  mergeTrialDefaults();
 }
 function save(){
   try{localStorage.setItem(K_TASKS,JSON.stringify(store.tasks))}catch(e){toast('本机存储已满，建议在设置里导出备份')}
@@ -964,6 +1085,18 @@ function rankInfo(){
   var pct=nx?Math.min(100,((xp-cur.xp)/span)*100):100;
   return {i:i,no:i+1,name:cur.name,nextXp:nx?nx.xp:0,nextName:nx?nx.name:'名将录',
     need:nx?nx.xp-xp:0,pct:pct};
+}
+function addCoin(n,label,dateKey){
+  if(!(n>0))return 0;
+  var d=dateKey||todayStr();
+  var used=store.player.dailyCoin[d]||0;
+  var give=Math.min(n,Math.max(0,COIN.dailyCap-used));
+  if(give<=0)return 0;
+  store.player.coin=(store.player.coin||0)+give;
+  store.player.dailyCoin[d]=used+give;
+  store.player.coinLog.unshift({label:label,n:give,t:Date.now()});
+  if(store.player.coinLog.length>20)store.player.coinLog.length=20;
+  return give;
 }
 function addXp(amount,label,dateKey,judge){
   if(!(amount>0))return 0;
@@ -1010,6 +1143,7 @@ function checkBanshi(date){
   var all=list.every(function(t){return t.status==='done'||(t.status==='postponed'&&t.reason)});
   if(!all)return 0;
   store.player.banshi[date]=true;
+  addCoin(COIN.banshi,'收工（班师）',date);
   return addXp(20,'今日收工（班师）',date,'banshi');
 }
 function campaignState(ws){
@@ -1027,6 +1161,9 @@ function checkCampaign(ws){
   if(!c.c3&&s.total>=3&&store.refs[ws]){c.c3=true;got.push(['攻下第三城',80]);}
   store.player.campaigns[ws]=c;
   for(var i=0;i<got.length;i++)addXp(got[i][1],got[i][0],todayStr(),'siege');
+  if(c.c1&&!c.__coin1){c.__coin1=1;addCoin(COIN.siege[0],'攻下第一城',todayStr());}
+  if(c.c2&&!c.__coin2){c.__coin2=1;addCoin(COIN.siege[1],'攻下第二城',todayStr());}
+  if(c.c3&&!c.__coin3){c.__coin3=1;addCoin(COIN.siege[2],'攻下第三城',todayStr());}
   if(got.length)save();
   return got;
 }
@@ -1147,7 +1284,7 @@ function updateRidePath(sec){
 }
 
 /* ================= 战报 ================= */
-function reportHTML(task,res,given){
+function reportHTML(task,res,given,coinGain,coinNote){
   task=task||{subject:'本周复盘',desc:'',est:0,actual:0};
   var cls=(res.judge==='win')?'win':'hard';
   var r=rankInfo();
@@ -1166,9 +1303,19 @@ function reportHTML(task,res,given){
     '<div><b>'+(res.actual-res.est>0?'+':'')+(res.actual-res.est)+'</b><span>与预估差</span></div>'+
   '</div>':'')+
   '<div class="report-xp"><div><div class="t">战功</div><div class="d">'+res.detail+'</div></div><b>+'+given+'</b></div>'+
-  (capped?'<p class="report-note">今日已达上限，这一笔记 '+given+' 点。</p>':'')+
+  (coinGain||coinNote?'<div class="report-coin">军饷 +'+(coinGain||0)+'　<span>现存 '+(store.player.coin||0)+
+    (coinNote?' · '+coinNote:'')+'</span></div>':'')+  (capped?'<p class="report-note">今日已达上限，这一笔记 '+given+' 点。</p>':'')+
   '<div class="report-total"><span>今日战功 '+(store.player.dailyXp[todayStr()]||0)+' / '+XP_DAILY_CAP+'</span>'+
     '<span>'+r.name+' · 距「'+r.nextName+'」还差 '+r.need+'</span></div>'+
+  (function(){
+    var head=store.player.log[0];
+    if(!head)return '';
+    return '<div class="namerow">'+
+      '<div class="nr-lab">给这一仗起个名（可以不填）</div>'+
+      '<div class="nr-in"><input class="inp" id="battleName" maxlength="12" placeholder="比如：长坂坡 · 夜袭数学" value="'+esc(head.name||'')+'">'+
+      '<button class="btn mini" data-act="name-battle" data-t="'+(head.t||0)+'">记下</button></div>'+
+    '</div>';
+  })()+
   '<button class="btn primary full" style="margin-top:16px" data-act="close-report">收兵回营</button>';
 }
 
@@ -1178,6 +1325,48 @@ function siegeRow(title,cond,done){
     '<div class="siege-ico">'+SVG_CITY+'</div>'+
     '<div class="siege-t"><b>'+title+'</b><span>'+cond+'</span></div>'+
     '<span class="siege-tag'+(done?' win':'')+'">'+(done?'已攻下':'驻军中')+'</span>'+
+  '</div>';
+}
+function trialEditHTML(t){
+  return sheetHeader(esc(t.name),'改名字、改价，或者删掉这一条')+
+  '<div class="field"><label>名称</label>'+
+    '<input class="inp" id="eTrialName" maxlength="20" value="'+esc(t.name)+'"></div>'+
+  '<div class="field"><label>要多少军饷</label>'+
+    '<input class="inp" id="eTrialPrice" type="number" min="20" step="20" value="'+(t.price||0)+'"></div>'+
+  '<input type="hidden" id="eTrialId" value="'+t.id+'">'+
+  '<button class="btn primary full" data-act="trial-save">保存</button>'+
+  '<button class="btn warn full" style="margin-top:8px" data-act="trial-del">删除这一条</button>'+
+  '<p class="help">改价不影响余额和已兑次数，只影响以后兑换。</p>';
+}
+function trialsHTML(){
+  var list=store.player.trials||[];
+  var coin=store.player.coin||0;
+  var rows=list.map(function(t){
+    var price=t.price||0,enough=coin>=price,act='',tag='';
+    if(enough){
+      act='<button class="tr-btn go" data-act="trial-redeem" data-id="'+t.id+'">兑换 −'+price+'</button>';
+    }else{
+      tag='<span class="tr-tag">还差 '+(price-coin)+'</span>';
+    }
+    if(t.pending){
+      tag='<span class="tr-tag pend">待兑现 '+(t.pending>1?t.pending:'')+'</span>'+tag;
+      act+='<button class="tr-btn" data-act="trial-deliver" data-id="'+t.id+'">已兑现</button>';
+    }
+    return '<div class="trial-row'+(enough?' ready':'')+'">'+
+      '<div class="tr-main"><b>'+esc(t.name)+'</b><span>'+price+' 军饷'+(t.times?' · 已兑 '+t.times+' 次':'')+
+        ' <button class="tr-edit" data-act="trial-edit" data-id="'+t.id+'">改价／删除</button></span></div>'+
+      '<div class="tr-act">'+tag+act+'</div></div>';
+  }).join('');
+  var cl=(store.player.coinLog||[]).slice(0,4).map(function(c){
+    return '<div class="clrow"><span>'+esc(c.label)+'</span><b>+'+c.n+'</b></div>';
+  }).join('');
+  return '<div class="sheet" style="margin-top:14px">'+
+    '<div class="weekhead"><h2>军饷 · 换体验</h2><span>现有 '+coin+'</span></div>'+
+    rows+
+    '<button class="tr-add" data-act="trial-add">＋ 自己再加一条</button>'+
+    '<p class="help">战功只用来升等级，<b>永不扣</b>。军饷是能花的钱：够了就点「兑换」，点完立刻扣掉。爸爸真的兑现了，再点「已兑现」。<br>'+
+      '每天最多进 '+COIN.dailyCap+' 军饷；同一科目一天最多计 '+COIN.subjectCap+' 项。</p>'+
+    (cl?'<div class="clbox"><div class="cl-lab">最近进账</div>'+cl+'</div>':'')+
   '</div>';
 }
 function armyHTML(){
@@ -1193,31 +1382,62 @@ function armyHTML(){
   var log='';
   if(store.player.log.length){
     store.player.log.slice(0,10).forEach(function(l){
-      log+='<div class="logrow"><div class="l"><b>'+esc(l.label||'战功')+'</b><span>'+esc(l.d||'')+'</span></div>'+
+      log+='<div class="logrow"><div class="l"><b>'+esc(l.label||'战功')+
+        (l.name?' · 「'+esc(l.name)+'」':'')+'</b><span>'+esc(l.d||'')+'</span></div>'+
         '<div class="r">+'+l.xp+'</div></div>';
     });
   }else{
     log='<p class="nodata">还没有战功记录。出征一次就有了。</p>';
   }
+  var alias=store.player.alias?'<span class="hero-alias">自号「'+esc(store.player.alias)+'」</span>':'';
+  var oath=store.player.oath?
+    '<div class="oc-txt">'+esc(store.player.oath)+'</div>':
+    '<div class="oc-txt empty">还没写。写一句你自己定的话——比如「先做最难的」「做完再歇」</div>';
   return '<section class="screen">'+
     '<div class="hero">'+
       '<div class="hero-av"><img src="'+HERO_IMG+'" alt="赵云"></div>'+
       '<div class="hero-info">'+
-        '<div class="hero-name">赵云<em>主将</em></div>'+
-        '<div class="hero-rank">'+r.name+' · 战功 '+store.player.xp+'</div>'+
+        '<div class="hero-name">赵云<em>主将</em>'+alias+'</div>'+
+        '<div class="hero-rank">'+r.name+' · 战功 '+store.player.xp+
+          ' <b class="coinchip">军饷 '+(store.player.coin||0)+'</b></div>'+
         '<div class="hero-bar"><i style="width:'+r.pct.toFixed(1)+'%"></i></div>'+
-        '<div class="hero-note">'+(r.nextXp?('距「'+r.nextName+'」还差 '+r.need+' 战功'):'已入名将录，每 1500 战功换一个称号')+'</div>'+
+        '<div class="hero-note">'+(r.nextXp?('距「'+r.nextName+'」还差 '+r.need+' 战功'):'已入名将录，每 1500 战功换一个称号')+
+          ' <button class="linkmini" data-act="edit-self">改自号 / 军令</button></div>'+
       '</div>'+
+    '</div>'+
+    '<div class="oathcard" data-act="edit-self">'+
+      '<div class="oc-lab">我的军令<span>点这里改</span></div>'+oath+
     '</div>'+
     '<div class="sheet" style="margin-top:14px">'+
       '<div class="weekhead"><h2>本周战役</h2><span>'+((md.getMonth()+1)+'.'+md.getDate()+'–'+(me.getMonth()+1)+'.'+me.getDate())+'</span></div>'+
       '<div class="siege">'+rows+'</div>'+
       '<p class="help">攻不下不掉城，下周继续。一周一次战斗，不天天打仗。</p>'+
     '</div>'+
+    trialsHTML()+
     '<div class="sheet" style="margin-top:14px">'+
       '<div class="weekhead"><h2>战功明细</h2><span>最近 10 条</span></div>'+log+
     '</div>'+
   '</section>';
+}
+
+/* ================= 自号 / 军令 / 体验 ================= */
+function selfHTML(){
+  return sheetHeader('我的自号与军令','自号是你给自己起的称呼，军令是你给自己定的一句话')+
+  '<div class="field"><label>自号（最多 8 字）</label>'+
+    '<input class="inp" id="fAlias" maxlength="8" placeholder="比如：常山小将军、子龙" value="'+esc(store.player.alias||'')+'"></div>'+
+  '<div class="field"><label>军令（最多 30 字）</label>'+
+    '<input class="inp" id="fOath" maxlength="30" placeholder="比如：先做最难的，做完再歇" value="'+esc(store.player.oath||'')+'"></div>'+
+  '<button class="btn primary full" data-act="save-self">保存</button>'+
+  '<p class="help">这两样都由你自己定，随时能改。留空就是不要。</p>';
+}
+function trialAddHTML(){
+  return sheetHeader('再加一条体验','想换什么写清楚，军饷够了才能换')+
+  '<div class="field"><label>想换的体验</label>'+
+    '<input class="inp" id="fTrialName" maxlength="20" placeholder="比如：去一次科技馆"></div>'+
+  '<div class="field"><label>要多少军饷</label>'+
+    '<input class="inp" id="fTrialPrice" type="number" min="20" step="20" value="200"></div>'+
+  '<button class="btn primary full" data-act="save-trial">加入清单</button>'+
+  '<p class="help">一项任务给 '+COIN.perTask+' 军饷，收工再给 '+COIN.banshi+'。所以 200 军饷大约是一周多的活。门槛别定太低。</p>';
 }
 
 /* ================= 功勋历 ================= */
@@ -1412,7 +1632,7 @@ function taskHTML(t){
   }
   return '<div class="task'+(t.status==='done'?' is-done':'')+'">'+
     '<div class="task-body">'+
-      '<div class="task-top"><span class="tag" style="background:'+s.color+'">'+esc(s.name)+'</span>'+pill+'</div>'+
+      '<div class="task-top"><span class="tag"><i class="dot" style="background:'+s.color+'"></i>'+esc(s.name)+'</span>'+pill+'</div>'+
       '<div class="task-desc'+(t.desc?'':' is-empty')+'">'+(t.desc?esc(t.desc):'（没有写具体内容）')+'</div>'+
       '<div class="task-meta">'+meta+'</div>'+
     '</div>'+
@@ -1549,7 +1769,7 @@ function weekHTML(){
 function settingsHTML(){
   var st=store.settings;
   var subs=st.subjects.map(function(s){
-    return '<span class="subtag" style="background:'+s.color+'">'+esc(s.name)+
+    return '<span class="subtag"><i class="dot" style="background:'+s.color+'"></i>'+esc(s.name)+
       '<button data-act="del-sub" data-name="'+esc(s.name)+'" aria-label="删除'+esc(s.name)+'">×</button></span>';
   }).join('');
   return ''+
@@ -1662,7 +1882,7 @@ function editorHTML(task){
     '<div class="chips" style="margin-bottom:10px">'+estChips+'</div>'+
     '<div class="numrow"><button class="navbtn" data-act="est-minus">−</button>'+
       '<input class="inp" id="fEst" type="number" min="5" max="120" step="5" value="'+(t.est||30)+'">'+
-      '<button class="navbtn" data-act="est-plus">+</button><span style="font-size:13px;color:#8a959c">分钟</span></div>'+
+      '<button class="navbtn" data-act="est-plus">+</button><span style="font-size:13px;color:#6b5c3e">分钟</span></div>'+
     '<p class="help" id="estHint"></p></div>'+
   '<div class="field"><label>类型</label><div class="chips">'+types+'</div></div>'+
   '<input type="hidden" id="fSubject" value="'+esc(t.subject)+'">'+
@@ -1827,7 +2047,7 @@ function finishHTML(task,mode){
   '<div class="field"><label>这一次实际花了多久</label>'+
     '<div class="numrow"><button class="navbtn" data-act="act-minus">−</button>'+
       '<input class="inp" id="actIn" type="number" min="1" max="300" step="5" value="'+guess+'">'+
-      '<button class="navbtn" data-act="act-plus">+</button><span style="font-size:13px;color:#8a959c">分钟</span></div>'+
+      '<button class="navbtn" data-act="act-plus">+</button><span style="font-size:13px;color:#6b5c3e">分钟</span></div>'+
     '<p class="help">预估 '+(task.est||0)+' 分钟。比预估快或慢都正常。</p></div>'+
   '<input type="hidden" id="fMode" value="'+m+'">'+
   '<button class="btn primary full" data-act="save-finish" data-id="'+task.id+'">就是这个数，完成</button>'+
@@ -1879,6 +2099,94 @@ document.addEventListener('click',function(e){
   if(act==='day-next'){ui.date=addDays(ui.date,1);render();return;}
   if(act==='week-prev'){ui.weekOffset--;render();return;}
   if(act==='week-next'){ui.weekOffset++;render();return;}
+
+  /* 自号 · 军令 · 体验 · 起名 */
+  if(act==='edit-self'){openSheet(selfHTML());return;}
+  if(act==='save-self'){
+    var al=document.getElementById('fAlias'),ow=document.getElementById('fOath');
+    store.player.alias=al?(al.value||'').trim():'';
+    store.player.oath=ow?(ow.value||'').trim():'';
+    save();closeSheet();render();
+    toast(store.player.alias?'自号已记下：'+store.player.alias:'已保存');
+    return;
+  }
+  if(act==='trial-add'){openSheet(trialAddHTML());return;}
+  if(act==='save-trial'){
+    var tn=document.getElementById('fTrialName'),td=document.getElementById('fTrialPrice');
+    var nm=tn?(tn.value||'').trim():'';
+    var pr=td?Number(td.value||0):0;
+    if(!nm){toast('先写一句想换什么');return;}
+    if(!(pr>=20)){toast('军饷至少 20 才能换');return;}
+    store.player.trials.push({id:'t'+Date.now().toString(36),name:nm,price:pr,times:0,pending:0});
+    save();closeSheet();render();toast('已加入清单');
+    return;
+  }
+  if(act==='trial-edit'){
+    var eid=el.getAttribute('data-id');
+    var et=(store.player.trials||[]).filter(function(x){return x.id===eid})[0];
+    if(et)openSheet(trialEditHTML(et));
+    return;
+  }
+  if(act==='trial-save'){
+    var sid=document.getElementById('eTrialId').value;
+    var sn=(document.getElementById('eTrialName').value||'').trim();
+    var sp=Number(document.getElementById('eTrialPrice').value||0);
+    var st3=(store.player.trials||[]).filter(function(x){return x.id===sid})[0];
+    if(!st3){closeSheet();return;}
+    if(!sn){toast('名字不能空');return;}
+    if(!(sp>=20)){toast('军饷至少 20');return;}
+    st3.name=sn;st3.price=sp;
+    save();closeSheet();render();toast('已改：'+sn+' · '+sp+' 军饷');
+    return;
+  }
+  if(act==='trial-del'){
+    var dlid=document.getElementById('eTrialId').value;
+    if(window.confirm('删掉这一条体验？已兑的次数记录会一起消失，余额不变。')){
+      store.player.trials=(store.player.trials||[]).filter(function(x){return x.id!==dlid});
+      save();closeSheet();render();toast('已删除');
+    }
+    return;
+  }
+  if(act==='trial-redeem'){
+    var rid=el.getAttribute('data-id');
+    var rt=(store.player.trials||[]).filter(function(x){return x.id===rid})[0];
+    if(rt){
+      if((store.player.coin||0)<rt.price){toast('军饷还不够');return;}
+      store.player.coin-=rt.price;
+      rt.times=(rt.times||0)+1;
+      rt.pending=(rt.pending||0)+1;
+      store.player.coinLog.unshift({label:'兑换 · '+rt.name,n:-rt.price,t:Date.now()});
+      if(store.player.coinLog.length>20)store.player.coinLog.length=20;
+      save();render();toast('已兑换，扣 '+rt.price+' 军饷。等爸爸兑现');
+    }
+    return;
+  }
+  if(act==='trial-deliver'){
+    var did=el.getAttribute('data-id');
+    var dt=(store.player.trials||[]).filter(function(x){return x.id===did})[0];
+    if(dt&&dt.pending){
+      dt.pending=Math.max(0,(dt.pending||0)-1);
+      save();render();toast(dt.pending?('还剩 '+dt.pending+' 次没兑现'):'这一次兑现了');
+    }
+    return;
+  }
+  if(act==='name-battle'){
+    var bi=document.getElementById('battleName');
+    var bn=bi?(bi.value||'').trim():'';
+    var bt=Number(el.getAttribute('data-t')||0);
+    var hit=null;
+    for(var q=0;q<store.player.log.length;q++){
+      if(store.player.log[q].t===bt){hit=store.player.log[q];break;}
+    }
+    if(hit){
+      hit.name=bn;
+      save();closeSheet();render();
+      toast(bn?'这一仗叫「'+bn+'」了':'名字已清空');
+    }else{
+      closeSheet();render();
+    }
+    return;
+  }
 
   /* 任务表单 */
   if(act==='add'){openSheet(editorHTML(null));updateEstHint();return;}
@@ -1991,11 +2299,18 @@ document.addEventListener('click',function(e){
       if(store.settings.gameMode){
         ff.rewarded=true;
         var given=addXp(res.xp,res.label+' · '+(ff.subject||''),ff.date,res.judge);
+        var sname=ff.subject||'未命名';
+        var sameCnt=store.tasks.filter(function(x){return x.date===ff.date&&x.subject===sname&&x.status==='done'}).length;
+        var coinOk=sameCnt<=COIN.subjectCap;
+        var gotCoin=coinOk?addCoin(COIN.perTask,'完成 · '+sname,ff.date):0;
+        var coinNote='';
+        if(!coinOk)coinNote=sname+' 今天已计 '+COIN.subjectCap+' 项，这一项不再给军饷';
+        else if(gotCoin===0)coinNote='今日军饷已到上限 '+COIN.dailyCap;
         if(res.bonus===20)store.player.shenji[weekStart(todayStr())]=true;
         checkBanshi(ff.date);
         checkCampaign(weekStart(todayStr()));
         save();render();
-        openSheet(reportHTML(ff,res,given));
+        openSheet(reportHTML(ff,res,given,gotCoin,coinNote));
         maybeAutoBackup();
       }else{
         ff.rewarded=true;save();closeSheet();render();
@@ -2052,6 +2367,7 @@ document.addEventListener('click',function(e){
     store.refs[ws]=txt;
     if(store.settings.gameMode&&!store.player.reviews[ws]){
       addXp(50,'复盘 · '+ws,'','复盘');
+      addCoin(COIN.review,'复盘');
       store.player.reviews[ws]=true;
       checkCampaign(ws);
       save();render();
@@ -2208,6 +2524,14 @@ function maybeAutoBackup(){
   if(d!==null&&d<b.every)return;
   exportData({auto:true});
 }
+/* 导入的备份是外部文件，凡是会被拼进 HTML 属性/样式的字段一律先洗成安全值 */
+function safeId(v){
+  var s=String(v==null?'':v).replace(/[^A-Za-z0-9_-]/g,'');
+  return s||uid();
+}
+function safeDate(v){
+  return /^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v):todayStr();
+}
 function importData(file){
   var reader=new FileReader();
   reader.onload=function(){
@@ -2217,24 +2541,52 @@ function importData(file){
       if(!window.confirm('导入会覆盖当前全部记录，继续吗？'))return;
       if(store.tasks.length||store.player.xp)exportData({tag:'导入前快照'});
       store.tasks=d.tasks.map(function(t){
-        return {id:t.id||uid(),date:t.date,subject:t.subject,desc:t.desc||'',est:t.est||30,type:t.type||'written',
+        return {id:safeId(t.id),date:safeDate(t.date),subject:t.subject,desc:t.desc||'',est:t.est||30,type:t.type||'written',
           status:t.status||'todo',actual:t.actual==null?null:t.actual,reason:t.reason||null,
           elapsed:t.elapsed||0,order:t.order||0,created:t.created||Date.now(),finishedAt:t.finishedAt||null,
           rewarded:!!t.rewarded,estSnapshot:t.estSnapshot==null?null:t.estSnapshot};
       });
-      if(d.settings&&Array.isArray(d.settings.subjects))store.settings=d.settings;
+      if(d.settings&&Array.isArray(d.settings.subjects)){
+        /* 备份文件来自外部：科目名与颜色会被拼进 HTML/样式，先洗成安全值 */
+        var cleanSubs=d.settings.subjects.filter(function(s){return s&&typeof s.name==='string'&&s.name.trim()})
+          .map(function(s,i){
+            return {name:String(s.name).trim().slice(0,8),
+                    color:/^#[0-9a-fA-F]{6}$/.test(String(s.color))?String(s.color).toLowerCase():SUB_COLORS[i%SUB_COLORS.length]};
+          });
+        if(cleanSubs.length){
+          store.settings=Object.assign({},store.settings,{subjects:cleanSubs});
+          if(d.settings.backup&&typeof d.settings.backup==='object')store.settings.backup=d.settings.backup;
+        }
+      }
       store.refs=d.refs||{};
       if(d.player&&typeof d.player.xp==='number'){
+        var dp=d.player;
         store.player={
-          xp:d.player.xp||0,
-          rewarded:d.player.rewarded||{},
-          dailyXp:d.player.dailyXp||{},
-          campaigns:d.player.campaigns||{},
-          banshi:d.player.banshi||{},
-          reviews:d.player.reviews||{},
-          shenji:d.player.shenji||{},
-          log:Array.isArray(d.player.log)?d.player.log.slice(0,40):[]
+          xp:dp.xp||0,
+          rewarded:dp.rewarded||{},
+          dailyXp:dp.dailyXp||{},
+          campaigns:dp.campaigns||{},
+          banshi:dp.banshi||{},
+          reviews:dp.reviews||{},
+          shenji:dp.shenji||{},
+          log:Array.isArray(dp.log)?dp.log.slice(0,40):[],
+          alias:typeof dp.alias==='string'?dp.alias:'',
+          oath:typeof dp.oath==='string'?dp.oath:'',
+          coin:typeof dp.coin==='number'?dp.coin:Math.floor((dp.xp||0)*COIN.legacyPerXp),
+          coinLog:Array.isArray(dp.coinLog)?dp.coinLog:[],
+          dailyCoin:dp.dailyCoin||{},
+          trials:(function(){
+            if(!(Array.isArray(dp.trials)&&dp.trials.length))return defaultTrials();
+            return dp.trials.map(function(t){
+              return {id:safeId(t.id),name:t.name,
+                price:typeof t.price==='number'?t.price:Math.max(50,Math.round((t.need||500)/3)),
+                times:typeof t.times==='number'?t.times:0,
+                pending:typeof t.pending==='number'?t.pending:0};
+            });
+          })(),
+          trialsVersion:typeof dp.trialsVersion==='number'?dp.trialsVersion:(Array.isArray(dp.trials)&&dp.trials.length?1:2)
         };
+        mergeTrialDefaults();
       }
       if(!store.settings.backup||typeof store.settings.backup!=='object')store.settings.backup={auto:true,every:7,lastAt:0};
       store.settings.backup.lastAt=Date.now();
@@ -2283,6 +2635,9 @@ function fallbackCopy(txt,cb){
 }
 
 /* ================= 启动 ================= */
+window.addEventListener('mj-newversion',function(){
+  toast('新版本已下好，关掉页面再打开一次就更新');
+});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&sheetOpen)closeSheet();
 });
@@ -2297,7 +2652,22 @@ if(!store.settings.tipsSeen){/* 提示卡片由首页渲染 */}
    Enable only on https or localhost; file:// has no service worker support. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      function watch(worker) {
+        if (!worker) return;
+        worker.addEventListener('statechange', function () {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            window.dispatchEvent(new CustomEvent('mj-newversion'));
+          }
+        });
+      }
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        window.dispatchEvent(new CustomEvent('mj-newversion'));
+      }
+      reg.addEventListener('updatefound', function () { watch(reg.installing); });
+      watch(reg.installing);
+      reg.update().catch(function () {});
+    }).catch(function () {});
   });
 }
 </script>

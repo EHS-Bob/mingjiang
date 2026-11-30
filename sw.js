@@ -1,5 +1,5 @@
 /* 名将之路 · 离线缓存 */
-const CACHE = 'mjlz-v1';
+const CACHE = 'mjlz-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -12,8 +12,9 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+      // cache:'reload' 绕过浏览器 HTTP 缓存，确保把新版本真正抓下来
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))
+        .then(() => self.skipWaiting()))
   );
 });
 

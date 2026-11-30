@@ -44,7 +44,22 @@ $swBlock = @'
    Enable only on https or localhost; file:// has no service worker support. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      function watch(worker) {
+        if (!worker) return;
+        worker.addEventListener('statechange', function () {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            window.dispatchEvent(new CustomEvent('mj-newversion'));
+          }
+        });
+      }
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        window.dispatchEvent(new CustomEvent('mj-newversion'));
+      }
+      reg.addEventListener('updatefound', function () { watch(reg.installing); });
+      watch(reg.installing);
+      reg.update().catch(function () {});
+    }).catch(function () {});
   });
 }
 </script>
