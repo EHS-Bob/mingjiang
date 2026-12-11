@@ -844,6 +844,52 @@ body::before{
   .hero-name{font-size:16px}
   .tab{font-size:10px;letter-spacing:0}
 }
+
+/* ===== 演武场（家长门禁 + 游戏清单） ===== */
+.battle{padding:14px 14px 12px;background:var(--surface);border-radius:18px;
+  box-shadow:0 1px 2px rgba(20,30,25,.07),0 12px 24px -18px rgba(20,30,25,.4);color:var(--ink)}
+.battle-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.battle-head h2{font-size:17px;font-weight:700;flex:1 1 auto;color:var(--ink)}
+.bbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+  border-radius:9px;padding:7px 11px;font-size:12.5px;line-height:1.2;cursor:pointer}
+.bbtn:active{background:var(--neutral-soft)}
+.gcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+  border:1px solid var(--line);background:var(--surface);border-radius:14px;
+  padding:13px 14px;margin-bottom:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.gcard:active{background:var(--neutral-soft)}
+.gcard-ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--blue-soft);
+  color:var(--blue);display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:19px;font-weight:700}
+.gcard-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gcard-tx b{font-size:14.5px}
+.gcard-tx span{font-size:11.5px;color:var(--ink3);line-height:1.45}
+.gcard-meta{flex:0 0 auto;text-align:right;font-size:11.5px;color:var(--ink3);line-height:1.6}
+.gcard-meta em{font-style:normal;color:var(--blue)}
+/* 打不了的状态：整体保持不透明，只弱化图标与次要文字，避免压在深色背景上发灰 */
+.gcard.off{background:#f7f8f6;border-color:#eceeec;cursor:default}
+.gcard.off .gcard-ic{background:var(--neutral-soft);color:var(--ink3)}
+.gcard.off .gcard-tx b{color:var(--ink2)}
+.gcard.off .gcard-meta em{color:var(--amber)}
+/* 游戏页：铺满整屏、盖住顶栏和底部导航，把高度全留给棋盘 */
+.battle.play{position:fixed;inset:0;z-index:40;height:auto;min-height:0;border-radius:0;box-shadow:none;
+  display:flex;flex-direction:column;padding:8px 10px 6px;overflow:hidden}
+.battle.play .battle-bar{flex:0 0 auto;margin-bottom:6px}
+.battle.play .frame-wrap{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0}
+.battle.play .frame-wrap iframe{height:100%;min-height:0}
+.battle.play .help{display:none}
+body.noscroll{overflow:hidden}
+/* 游戏页把底部导航让出来，画面才够高；退出用页面左上角的「离开演武场」 */
+body.noscroll .tabbar{display:none}
+.battle-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.battle-bar span{font-size:12.5px;color:var(--ink2)}
+.battle-bar b{color:var(--ink);font-variant-numeric:tabular-nums}
+.frame-wrap{width:100%;max-width:560px;margin:0 auto;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line);background:#0e140d;box-shadow:0 6px 20px rgba(20,30,25,.16)}
+.frame-wrap iframe{display:block;width:100%;height:min(72vh,720px);border:0;background:#0e140d}
+.gate-tip{font-size:12.5px;color:var(--ink3);line-height:1.6;margin:0 0 10px}
+.gate-inp{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;
+  font:inherit;font-size:16px;letter-spacing:.12em;background:var(--surface);color:var(--ink)}
+.gate-inp:focus{outline:2px solid var(--blue-soft);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -944,7 +990,7 @@ var JY={
 
 /* ================= 状态 ================= */
 var store={tasks:[],settings:null,refs:{},player:null};
-var ui={tab:'today',date:todayStr(),weekOffset:0,calOffset:0,jyOffset:0};
+var ui={tab:'today',date:todayStr(),weekOffset:0,calOffset:0,jyOffset:0,page:'',playId:''};
 var timer=null,timerInt=null,restInt=null;
 
 /* ================= 工具 ================= */
@@ -1029,6 +1075,8 @@ function load(){
     coin:typeof pl.coin==='number'?pl.coin:0,
     coinLog:Array.isArray(pl.coinLog)?pl.coinLog:[],
     dailyCoin:pl.dailyCoin||{},
+    gameDay:(pl.gameDay&&typeof pl.gameDay==='object')?pl.gameDay:{d:'',n:0},
+    gameLog:Array.isArray(pl.gameLog)?pl.gameLog:[],
     trialsVersion:(Array.isArray(pl.trials)&&pl.trials.length&&typeof pl.trialsVersion!=='number')?1:
       (typeof pl.trialsVersion==='number'?pl.trialsVersion:2),
     trials:(function(){
@@ -1514,6 +1562,9 @@ function toast(msg){
 /* ================= 主渲染 ================= */
 function render(){
   var v=document.getElementById('view');
+  document.body.classList.toggle('noscroll',ui.page==='play');
+  if(ui.page==='battle'){v.innerHTML=battleHTML();syncTabs();return;}
+  if(ui.page==='play'){v.innerHTML=playHTML();syncTabs();return;}
   if((ui.tab==='army'||ui.tab==='cal')&&!store.settings.gameMode)ui.tab='today';
   if(ui.tab==='today')v.innerHTML=homeHTML();
   else if(ui.tab==='cal')v.innerHTML=calHTML();
@@ -1806,6 +1857,15 @@ function settingsHTML(){
     '</div>'+
 
     '<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>演武场</h2><span>家长专区</span></div>'+
+      '<div class="setrow" style="border-bottom:0">'+
+        '<div class="lab"><b>战斗模块</b><span>用军饷换一局小游戏。进去要先输家长密码。</span></div>'+
+        '<button class="btn plain" data-act="battle-open">进入</button>'+
+      '</div>'+
+      '<p class="help">现在有 1 个：三国守营（每关 6 军饷，每天 3 局）。进演武场不花钱，出兵才扣。以后加新游戏，这一页会自动多一张卡。</p>'+
+    '</div>'+
+
+    '<div class="sheet" style="margin-top:14px">'+
       '<div class="weekhead"><h2>数据与备份</h2><span>记录在这台设备，备份在下载文件夹</span></div>'+
       backupCardHTML()+
       '<div class="r-actions" style="margin-top:12px">'+
@@ -1836,6 +1896,168 @@ function settingsHTML(){
     '</div>'+
   '</section>';
 }
+
+/* ================= 演武场：家长门禁 + 游戏清单 ================= */
+/* 加新游戏只要往 GAMES 里加一条，清单卡片会自动出现。 */
+var GAMES=[
+  {id:'shouying',name:'三国守营',ic:'营',
+   sub:'三路黄巾来袭，守满两分钟。斩尽敌军就解锁下一关。',
+   path:'三国守营/三国守营.html',
+   coin:6,dayLimit:3,on:true}
+];
+
+/* 门禁：只存哈希，不存明文；输错 3 次冷却 60 秒，通关记录只留本次会话 */
+var GATE={hash:193487480,tries:0,lockUntil:0,key:'mj_battle_gate'};
+function hashPass(s){
+  s=String(s||'').toLowerCase();
+  var h=5381;
+  for(var i=0;i<s.length;i++)h=((h*33)+s.charCodeAt(i))|0;
+  return h;
+}
+function gateOK(){
+  try{return sessionStorage.getItem(GATE.key)==='1'}catch(e){return false}
+}
+function setGateOK(){
+  try{sessionStorage.setItem(GATE.key,'1')}catch(e){}
+}
+function gateHTML(){
+  return sheetHeader('家长确认','这一区是给家长开的，孩子平时不会翻到这里')+
+  '<p class="gate-tip">输入家长密码后进入演武场。密码只在这次会话里记住，关掉页面就要重输。</p>'+
+  '<input class="gate-inp" id="gatePass" type="password" maxlength="16" placeholder="家长密码" autocomplete="off">'+
+  '<div class="r-actions" style="margin-top:12px">'+
+    '<button class="btn primary full" data-act="gate-submit">进入演武场</button>'+
+  '</div>';
+}
+function gateSubmit(){
+  var now=Date.now();
+  if(now<GATE.lockUntil){
+    toast('先等一下，'+Math.ceil((GATE.lockUntil-now)/1000)+' 秒后再试');
+    return;
+  }
+  var inp=document.getElementById('gatePass');
+  var val=inp?(inp.value||''):'';
+  if(hashPass(val)===GATE.hash){
+    GATE.tries=0;
+    setGateOK();
+    closeSheet();
+    ui.page='battle';
+    render();
+    window.scrollTo({top:0,behavior:'auto'});
+    return;
+  }
+  GATE.tries++;
+  if(inp){inp.value='';}
+  if(GATE.tries>=3){
+    GATE.tries=0;
+    GATE.lockUntil=now+60000;
+    toast('密码不对，锁 1 分钟');
+  }else{
+    toast('密码不对，还能试 '+(3-GATE.tries)+' 次');
+  }
+}
+
+/* 今日已打局数 */
+function gameUsed(){
+  var d=todayStr(),gd=store.player.gameDay;
+  return (gd&&gd.d===d)?(gd.n||0):0;
+}
+function gameOf(id){
+  return GAMES.filter(function(g){return g.id===id})[0]||null;
+}
+function battleHTML(){
+  var coin=store.player.coin||0;
+  var cards='';
+  GAMES.forEach(function(g){
+    if(!g.on)return;
+    var used=gameUsed();
+    var full=used>=g.dayLimit;
+    var poor=coin<g.coin;
+    var tag=full?'<em style="color:var(--ink3)">今天打满了</em>'
+           :(poor?'<em style="color:var(--red,#a8382b)">军饷不够</em>':'<em>'+g.coin+' 军饷 / 局</em>');
+    cards+='<button class="gcard'+(full||poor?' off':'')+'" data-act="play-game" data-id="'+g.id+'">'+
+      '<span class="gcard-ic">'+g.ic+'</span>'+
+      '<span class="gcard-tx"><b>'+g.name+'</b><span>'+g.sub+'</span></span>'+
+      '<span class="gcard-meta">'+tag+'<br>今日 '+used+'/'+g.dayLimit+'</span>'+
+    '</button>';
+  });
+  return '<section class="screen battle">'+
+    '<div class="battle-head">'+
+      '<button class="bbtn" data-act="battle-back">‹ 返回</button>'+
+      '<h2>演武场</h2>'+
+      '<span style="font-size:12px;color:var(--ink3)">军饷 <b style="color:var(--ink)">'+coin+'</b></span>'+
+    '</div>'+
+    (cards||'<p class="help">还没有开放的游戏。</p>')+
+    '<p class="help">军饷在完成任务时攒，进演武场不花钱，只有真的出兵才扣。每天局数上限是给家长留的一个刹车。</p>'+
+  '</section>';
+}
+function playHTML(){
+  var g=gameOf(ui.playId)||GAMES[0];
+  return '<section class="screen battle play">'+
+    '<div class="battle-bar">'+
+      '<button class="bbtn" data-act="battle-back">‹ 离开演武场</button>'+
+      '<span>'+g.name+' · 军饷 <b id="battleCoin">'+(store.player.coin||0)+'</b></span>'+
+    '</div>'+
+    '<div class="frame-wrap"><iframe id="gameFrame" src="'+g.path+'" allow="autoplay" title="'+g.name+'"></iframe></div>'+
+    '<p class="help">守营里花的每一分军饷都会同步回这里；关掉这一页就结束本局，不会退钱。</p>'+
+  '</section>';
+}
+function postToGame(msg){
+  var f=document.getElementById('gameFrame');
+  if(f&&f.contentWindow)f.contentWindow.postMessage(msg,'*');
+}
+function syncGameCoins(){
+  var c=store.player.coin||0;
+  var el=document.getElementById('battleCoin');
+  if(el)el.textContent=c;
+  postToGame({type:'mj:coins',coins:c});
+}
+function battleSpend(n){
+  if((store.player.coin||0)<n){
+    toast('军饷不够了，先去完成任务');
+    syncGameCoins();
+    return;
+  }
+  store.player.coin-=n;
+  store.player.coinLog.unshift({label:'演武场出征',n:-n,t:Date.now()});
+  if(store.player.coinLog.length>200)store.player.coinLog.length=200;
+  var d=todayStr(),gd=store.player.gameDay;
+  if(!gd||gd.d!==d)gd={d:d,n:0};
+  gd.n=(gd.n||0)+1;
+  store.player.gameDay=gd;
+  save();
+  syncGameCoins();
+}
+function battleResult(d){
+  store.player.gameLog=store.player.gameLog||[];
+  store.player.gameLog.unshift({d:todayStr(),t:Date.now(),win:!!d.win,stage:d.stage,
+    kills:d.kills||0,secs:d.secs||0,reason:d.reason||''});
+  if(store.player.gameLog.length>50)store.player.gameLog.length=50;
+  save();
+  var g=gameOf(ui.playId)||GAMES[0];
+  var coin=store.player.coin||0;
+  var used=gameUsed();
+  var msg=d.win?('守下第 '+d.stage+' 关，斩敌 '+(d.kills||0)):('守营失败：'+(d.reason||''));
+  if(coin<g.coin||used>=g.dayLimit){
+    toast(msg+' · '+(coin<g.coin?'军饷不够了':'今天 '+used+' 局已打满'));
+    setTimeout(function(){ui.page='battle';render();window.scrollTo({top:0,behavior:'auto'});},900);
+  }else{
+    toast(msg);
+  }
+}
+window.addEventListener('message',function(e){
+  var d=e.data;
+  if(!d||typeof d!=='object'||!d.type)return;
+  /* 只认自己 iframe 发来的消息，防止其它页面/窗口伪造扣费 */
+  var f=document.getElementById('gameFrame');
+  if(!f||!f.contentWindow||e.source!==f.contentWindow)return;
+  if(d.type==='sy:ready'){
+    postToGame({type:'mj:coins',coins:store.player.coin||0});
+    postToGame({type:'mj:rank',rank:rankInfo().name});
+    return;
+  }
+  if(d.type==='sy:spend'){battleSpend(Number(d.coins)||6);return;}
+  if(d.type==='sy:result'){battleResult(d);return;}
+});
 
 /* ================= 弹层基础 ================= */
 var sheetOpen=false;
@@ -2075,8 +2297,29 @@ document.addEventListener('click',function(e){
   /* 导航 */
   if(act==='tab'){
     ui.tab=el.getAttribute('data-tab');
+    ui.page='';
     if((ui.tab==='army'||ui.tab==='cal')&&!store.settings.gameMode)ui.tab='today';
     render();syncTabs();window.scrollTo({top:0,behavior:'auto'});
+    return;
+  }
+  /* 演武场 */
+  if(act==='battle-open'){
+    if(gateOK()){ui.page='battle';render();window.scrollTo({top:0,behavior:'auto'});}
+    else openSheet(gateHTML());
+    return;
+  }
+  if(act==='gate-submit'){gateSubmit();return;}
+  if(act==='battle-back'){ui.page='';render();window.scrollTo({top:0,behavior:'auto'});return;}
+  if(act==='play-game'){
+    var gid=el.getAttribute('data-id');
+    var gm=gameOf(gid);
+    if(!gm){return;}
+    if((store.player.coin||0)<gm.coin){toast('军饷不够，先去完成一个任务');return;}
+    if(gameUsed()>=gm.dayLimit){toast('今天已经打了 '+gm.dayLimit+' 局，明天再来');return;}
+    ui.playId=gid;
+    ui.page='play';
+    render();
+    window.scrollTo({top:0,behavior:'auto'});
     return;
   }
   if(act==='jy'){ui.jyOffset++;render();return;}
@@ -2575,6 +2818,8 @@ function importData(file){
           coin:typeof dp.coin==='number'?dp.coin:Math.floor((dp.xp||0)*COIN.legacyPerXp),
           coinLog:Array.isArray(dp.coinLog)?dp.coinLog:[],
           dailyCoin:dp.dailyCoin||{},
+          gameDay:(dp.gameDay&&typeof dp.gameDay==='object')?dp.gameDay:{d:'',n:0},
+          gameLog:Array.isArray(dp.gameLog)?dp.gameLog:[],
           trials:(function(){
             if(!(Array.isArray(dp.trials)&&dp.trials.length))return defaultTrials();
             return dp.trials.map(function(t){
@@ -2640,10 +2885,19 @@ window.addEventListener('mj-newversion',function(){
 });
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&sheetOpen)closeSheet();
+  if(e.key==='Enter'&&e.target&&e.target.id==='gatePass')gateSubmit();
 });
 load();
 render();
 if(!store.settings.tipsSeen){/* 提示卡片由首页渲染 */}
+
+/* 调试钩子：只在 ?dbg=1 时暴露，用于自动化截图与联调，不影响正常使用 */
+if(/[?&]dbg=1/.test(location.search)){
+  window.__mj={ui:ui,store:store,render:render,save:save,toast:toast,
+    go:function(page,tab){ui.page=page||'';if(tab)ui.tab=tab;render();syncTabs();},
+    coin:function(n){store.player.coin=n;save();render();},
+    spend:battleSpend,used:gameUsed};
+}
 
 })();
 </script>

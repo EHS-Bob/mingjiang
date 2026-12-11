@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>三国守营</title>
+<style>
+  :root { --ink:#0e140d; --gold:#ffd76a; --green:#9fd27a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: radial-gradient(circle at 50% 0%, #1b2a19, #0b100a 70%);
+    color: #e6efdc;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    overflow: hidden; user-select: none;
+  }
+  #app {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    padding: 6px env(safe-area-inset-right) 6px env(safe-area-inset-left);
+  }
+  #hud {
+    width: 100%; max-width: 520px;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 5px;
+    font-size: 12px; letter-spacing: .3px; color: #cfdcc4;
+  }
+  #hud .tag {
+    background: #1e2b1c; border: 1px solid #33472f; border-radius: 6px;
+    padding: 3px 8px; display: inline-flex; gap: 6px; align-items: center;
+  }
+  #hud b { color: var(--gold); font-weight: 700; }
+  #hud b#hName { color: var(--green); font-weight: 400; }
+  #hud b#hRank { color: #ffb27a; }
+  #hud span.tier { color: #ff9c6b; letter-spacing: -1px; }
+  #hud button.tag { font: inherit; color: #cfdcc4; cursor: pointer; padding: 3px 8px; line-height: 1.2; }
+  #hud button.tag.off { color: #7d8a76; border-color: #2a3728; }
+  #stageWrap {
+    position: relative; flex: 0 0 auto; margin: auto 0;
+    width: 320px; height: 320px; max-width: 100%;   /* 实际尺寸由 fitLayout() 按可用空间算 */
+    container-type: inline-size;
+  }
+  #game { width: 100%; height: 100%; display: block; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+  #overlay {
+    position: absolute; inset: 0; border-radius: 8px;
+    background: rgba(8, 12, 7, .82);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px; text-align: center;
+  }
+  #overlay.hide { display: none; }
+  #overlay h1 { margin: 0; font-size: 26px; letter-spacing: 4px; color: var(--gold); text-shadow: 0 2px 0 #6b4a12; }
+  #overlay #ovText { margin: 0; font-size: 13px; line-height: 1.7; color: #d3dfc8; width: 100%; }
+  #overlay .grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    width: 100%; max-height: 240px; overflow-y: auto; padding: 4px 2px; margin-top: 6px;
+  }
+  #overlay .sbtn {
+    border: 1px solid #3c5238; background: #1b2719; color: #cfe0c2;
+    border-radius: 5px; font-size: 11px; padding: 4px 0; cursor: pointer; line-height: 1.3;
+  }
+  #overlay .sbtn small { display: block; font-size: 9px; color: #8fa585; }
+  #overlay .sbtn.lock { opacity: .32; cursor: default; }
+  #overlay .sbtn.now { border-color: var(--gold); color: #ffe9a8; }
+  /* 棋盘变小（横屏塞在小窗口里）时，弹层按棋盘宽度缩字，别顶出画面 */
+  #overlay { overflow: auto; }
+  #overlay h1 { font-size: clamp(15px, 6.6cqw, 26px); letter-spacing: clamp(2px, .9cqw, 4px); }
+  #overlay #ovText { font-size: clamp(10px, 3.2cqw, 13px); line-height: 1.55; }
+  #overlay .btn { font-size: clamp(11px, 3.7cqw, 15px); padding: clamp(6px, 2.4cqw, 10px) clamp(14px, 6.6cqw, 26px); }
+  .btn {
+    border: 0; border-radius: 8px; padding: 10px 26px; font-size: 15px; font-weight: 700;
+    background: linear-gradient(180deg, #6aa84f, #3f7129); color: #fff8dc;
+    box-shadow: 0 3px 0 #24470f; cursor: pointer;
+  }
+  .btn:active { transform: translateY(1px); box-shadow: 0 2px 0 #24470f; }
+  .btn.ghost { background: transparent; border: 1px solid #4a5c44; color: #b9c8b0; box-shadow: none; font-weight: 400; font-size: 13px; }
+  #pad {
+    --dp: 138px;
+    flex: 0 0 auto;
+    width: 100%; max-width: 760px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: 0 8px;
+  }
+  #dpad {
+    position: relative; width: var(--dp); height: var(--dp);
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  }
+  #dpad button {
+    width: 100%; height: 100%; border-radius: 10px;
+    border: 1px solid #38512f; background: #1e2b1c; color: #b9d3a8;
+    font-size: calc(var(--dp) * 0.15); line-height: 1; padding: 0;
+  }
+  #dpad .u { grid-area: 1 / 2 / 2 / 3; }
+  #dpad .l { grid-area: 2 / 1 / 3 / 2; }
+  #dpad .r { grid-area: 2 / 3 / 3 / 4; }
+  #dpad .d { grid-area: 3 / 2 / 4 / 3; }
+  #dpad button:active { background: #33472f; }
+  #fire {
+    width: calc(var(--dp) * 0.72); height: calc(var(--dp) * 0.72);
+    border-radius: 50%; border: 2px solid #7d3a24;
+    background: radial-gradient(circle at 40% 35%, #e06a42, #a8341c);
+    color: #ffe9cf; font-size: calc(var(--dp) * 0.17); font-weight: 700; letter-spacing: 2px;
+    box-shadow: 0 4px 0 #5f1f0e;
+  }
+  #fire:active { transform: translateY(2px); box-shadow: 0 2px 0 #5f1f0e; }
+  /* 大平板：按钮再放大一档 */
+  @media (min-width: 820px) { #pad { --dp: 168px; } }
+  /* 横屏：摇杆和射击贴在两下角，手指自然下垂的位置，中间宽度全留给棋盘 */
+  body.land #hud { font-size: 11px; gap: 4px; max-width: 100%; }
+  body.land #hud .tag { padding: 2px 6px; }
+  body.land #tips { display: none; }
+  body.land #pad {
+    position: absolute; left: 0; right: 0; bottom: 8px;
+    width: 100%; max-width: none; padding: 0 12px; pointer-events: none;
+  }
+  body.land #dpad, body.land #fire { pointer-events: auto; }
+  /* 横屏时按宽度分档收紧摇杆，把省下的宽度都给棋盘 */
+  body.land #pad { --dp: 120px; }
+  @media (min-width: 800px)  { body.land #pad { --dp: 150px; } }
+  @media (min-width: 1100px) { body.land #pad { --dp: 168px; } }
+  #tips { font-size: 11px; color: #7d8f74; text-align: center; padding-bottom: 2px; }
+  #dbg {
+    display: none; position: fixed; left: 6px; bottom: 4px; right: 6px;
+    font-size: 10px; color: #8f8; font-family: ui-monospace, monospace;
+    background: rgba(0,0,0,.6); padding: 2px 4px; white-space: pre-wrap; z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <span class="tag">第 <b id="hLevel">1</b>/60 关 <b id="hName">界桥</b> <span class="tier" id="hTier">★</span></span>
+    <span class="tag">残敌 <b id="hLeft">0</b></span>
+    <span class="tag">军衔 <b id="hRank">兵卒</b></span>
+    <span class="tag">军饷 <b id="hCoins">0</b></span>
+    <button class="tag" id="btnMusic" title="背景音乐开关">♪ 乐</button>
+    <span class="tag">⏱ <b id="hTime">120</b></span>
+  </div>
+  <div id="stageWrap">
+    <canvas id="game" width="416" height="416"></canvas>
+    <div id="overlay">
+      <h1>三国守营</h1>
+      <div id="ovText">三路黄巾来袭，守住大营。<br>每局 6 军饷，箭矢不限。</div>
+      <button class="btn" id="btnStart">出 兵</button>
+      <button class="btn ghost" id="btnSolo">从头开始</button>
+      <button class="btn ghost" id="btnHero">换将：黄忠 ⇄ 赵云</button>
+      <button class="btn ghost" id="btnSelect">选 关</button>
+    </div>
+  </div>
+  <div id="pad">
+    <div id="dpad">
+      <button class="u" data-dir="up">▲</button>
+      <button class="l" data-dir="left">◀</button>
+      <button class="r" data-dir="right">▶</button>
+      <button class="d" data-dir="down">▼</button>
+    </div>
+    <button id="fire">射</button>
+  </div>
+  <div id="tips">键盘：方向键 / WASD 移动，空格或 J 射击，P 暂停</div>
+  <div id="dbg"></div>
+</div>
+<audio id="bgm" src="assets/bgm.m4a" loop preload="auto"></audio>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= 基础常量 ================= */
+  const CELL = 32, G = 13, SIZE = G * CELL;
+  const T_GRASS = 0, T_FENCE = 1, T_STONE = 2, T_WATER = 3, T_REED = 4, T_MUD = 5;
+  const TICKET = 6;                 // 每局 6 军饷，箭矢不限
+  const ROUND_TIME = 120;           // 秒
+  const BASE_C = 6, BASE_R = 11;    // 大营 2×2 左上角
+  const SPAWNS = [[0, 0], [6, 0], [12, 0]];
+  const BASE_WALL = [[5, 10], [6, 10], [4, 11], [4, 12], [7, 11], [7, 12]];
+
+  /* ================= 20 张地图（布局语言参考坦克大战：成组砖墙、走廊、斜角、水域） ================= */
+  const MAP_POOL = [
+    { name: "界桥", map: [
+      ".............",
+      "..B.......B..",
+      "..B..BBB..B..",
+      "..B.......B..",
+      "....S...S....",
+      ".............",
+      "..B..B.B..B..",
+      ".............",
+      "....S...S....",
+      "..B.......B..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "长沙城下", map: [
+      ".............",
+      "..S.......S..",
+      "..S.BBBBB.S..",
+      "..S.......S..",
+      ".....B.B.....",
+      "..B..B.B..B..",
+      "..B.......B..",
+      "..B..BBB..B..",
+      "..M..M..M....",
+      "...B.....B...",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "汜水关", map: [
+      ".............",
+      "...BBB.BBB...",
+      "...B.....B...",
+      "...B.SSS.B...",
+      "...B.....B...",
+      "....SS.SS....",
+      ".............",
+      "..B..S.S..B..",
+      "..B.......B..",
+      "..BBB...BBB..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "汉水浮桥", map: [
+      ".............",
+      "..B..S.S..B..",
+      ".............",
+      ".BBB.....BBB.",
+      "..RRR...RRR..",
+      "WWWW.W.W.WWWW",
+      "..R.R...R.R..",
+      ".BBB.....BBB.",
+      ".............",
+      "..B..S.S..B..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "长坂坡", map: [
+      ".............",
+      ".B.........B.",
+      "..B.......B..",
+      "...B.....B...",
+      "....B...B....",
+      ".....B.B.....",
+      "......S......",
+      ".....B.B.....",
+      "....B...B....",
+      "...B.....B...",
+      "..B.RRR.R.B..",
+      ".S.........S.",
+      "............."
+    ] },
+    { name: "虎牢关", map: [
+      ".............",
+      "..SSS...SSS..",
+      "..S.......S..",
+      "..S.B...B.S..",
+      "..S.B.B.B.S..",
+      "....B...B....",
+      "..B.......B..",
+      "....B...B....",
+      "..S.B.B.B.S..",
+      "..S.......S..",
+      "..SSS...SSS..",
+      ".............",
+      "............."
+    ] },
+    { name: "定军山", map: [
+      ".............",
+      ".SSS.....SSS.",
+      ".S.......S...",
+      ".S..BBB..S...",
+      "...S...S.....",
+      ".B.S...S.B...",
+      "...S...S.....",
+      ".S..BBB..S...",
+      ".S.......S...",
+      ".SSS.....SSS.",
+      "...MM.MM.....",
+      ".............",
+      "............."
+    ] },
+    { name: "官渡", map: [
+      ".............",
+      "..BBB...BBB..",
+      "..B.......B..",
+      "..B.S...S.B..",
+      "..B.......B..",
+      "....BBB.BB...",
+      "..MMM...MMM..",
+      "...BB.BBB....",
+      "..B.......B..",
+      "..B.S...S.B..",
+      "..B.......B..",
+      "..BBB...BBB..",
+      "............."
+    ] },
+    { name: "街亭", map: [
+      ".............",
+      "..S.BBBBB.S..",
+      "..S.......S..",
+      "..S.SSSSS.S..",
+      "..S.......S..",
+      "..BBB.B.BBB..",
+      "...R.....R...",
+      "..BBB.B.BBB..",
+      "..S.......S..",
+      "..S.SSSSS.S..",
+      "..S.......S..",
+      "..S.BBBBB.S..",
+      "............."
+    ] },
+    { name: "赤壁", map: [
+      ".............",
+      "...W.....W...",
+      "...W.....W...",
+      ".BBW.BBB.WBB.",
+      "...W.....W...",
+      "...W..S..W...",
+      ".....BBB.....",
+      "...W..S..W...",
+      ".BBW.....WBB.",
+      "...W.....W...",
+      "...W.....W...",
+      ".RRR.....RRR.",
+      "............."
+    ] },
+    { name: "五丈原", map: [
+      ".............",
+      ".BBBB.BBBBB..",
+      ".............",
+      "..B..B.B..B..",
+      "..B.....B..B.",
+      ".....S.S.....",
+      "..B.....B....",
+      "..B..B..B....",
+      ".....B...B...",
+      ".BBBB.BBBBB..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "白帝城", map: [
+      ".............",
+      "..SS.....SS..",
+      "..SS.....SS..",
+      "..S.......S..",
+      ".....B.B.....",
+      "..B..B.B..B..",
+      "..B.......B..",
+      "..B..B.B..B..",
+      ".............",
+      "..SS.....SS..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "剑阁", map: [
+      ".............",
+      "..SSS.SSS....",
+      "....S.S......",
+      "..S.S.S.SSS..",
+      "..S...S...S..",
+      "..S.SSS.S.S..",
+      "..S.....S.S..",
+      "..SSSSS.S.S..",
+      "........S....",
+      "..BBBBBBB....",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "合肥", map: [
+      ".............",
+      "..BB..BB.....",
+      "..BB..BB.BB..",
+      ".......BB....",
+      ".....SS......",
+      "..BB..SS..BB.",
+      "..BB......BB.",
+      "....BB..BB...",
+      "..S.......S..",
+      "..BB..BB.....",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "潼关", map: [
+      ".............",
+      ".SSSS...SSSS.",
+      ".S.........S.",
+      ".S..B...B..S.",
+      ".S..B...B..S.",
+      "....B...B....",
+      "..BBB...BBB..",
+      ".............",
+      "....SS.SS....",
+      "..B.......B..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "麦城", map: [
+      ".............",
+      "..BBBB.BBBB..",
+      "..B.......B..",
+      "..B.SSSSS.B..",
+      "..B.......B..",
+      "..B..BBB..B..",
+      "..B.......B..",
+      "..B.SS.SS.B..",
+      "..B.......B..",
+      "..BBBB.BBBB..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "樊城", map: [
+      ".............",
+      "..B.B.B.B.B..",
+      "..B.B.B.B.B..",
+      "..B.B.B.B.B..",
+      ".M.M.M.M.M.M.",
+      "..S.S.S.S.S..",
+      ".............",
+      "..B.B.B.B.B..",
+      "..B.B.B.B.B..",
+      "..B.B.B.B.B..",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "夷陵", map: [
+      ".............",
+      "BBBBB.BBBBBB.",
+      ".............",
+      "..B.B.B.B.B..",
+      ".............",
+      "SSSS.SSSS.SS.",
+      "..RRR.RRR....",
+      "..B.B.B.B.B..",
+      ".............",
+      ".BBBB.BBBB...",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "斜谷", map: [
+      ".............",
+      "..BBBB.......",
+      ".......BBB...",
+      "..BBBB.......",
+      ".......BBB...",
+      "..BBBB.......",
+      ".............",
+      ".....SS......",
+      ".......BBBB..",
+      "..BBB........",
+      ".............",
+      ".............",
+      "............."
+    ] },
+    { name: "洛阳", map: [
+      ".............",
+      "..SS..SS..SS.",
+      "..SS..SS..SS.",
+      "...MM.MM.....",
+      "..SS..SS.....",
+      "..BB..BB..BB.",
+      ".............",
+      "..SS..SS..BB.",
+      "..SS..SS.....",
+      ".....BB......",
+      ".............",
+      ".............",
+      "............."
+    ] }
+  ];
+
+  /* ================= 三档难度：同一张图 ×3 = 60 关 ================= */
+  const TIERS = [
+    { label: "★", name: "易", quota: 5,  dur: 330, gap: 3400, max: 2, aggro: 0.22, rise: 0.0035, fireRate: 0.45 },
+    { label: "★★", name: "中", quota: 8,  dur: 290, gap: 2900, max: 3, aggro: 0.30, rise: 0.0045, fireRate: 0.55 },
+    { label: "★★★", name: "难", quota: 12, dur: 250, gap: 2500, max: 3, aggro: 0.40, rise: 0.0055, fireRate: 0.65 }
+  ];
+  const TOTAL = MAP_POOL.length * TIERS.length;      // 60
+
+  /* ================= 敌兵三种（对应坦克大战的兵种差异） ================= */
+  const E_KINDS = {
+    shield: { name: "盾兵", hp: 1, durMul: 1.00, aggroAdd: 0,     tint: null,                    scale: 1 },
+    rider:  { name: "轻骑", hp: 1, durMul: 0.62, aggroAdd: 0.12,  tint: "rgba(60,205,205,.26)",  scale: 0.9 },
+    armor:  { name: "重甲", hp: 2, durMul: 1.16, aggroAdd: -0.04, tint: "rgba(150,108,232,.30)", scale: 1 }
+  };
+
+  /* 每关的兵种名单：易档只有盾兵，中档加轻骑，难档再加重甲 */
+  function buildRoster(info, quota) {
+    const arr = new Array(quota);
+    for (let i = 0; i < quota; i++) arr[i] = "shield";
+    const t = info.tierIdx, m = info.mapIdx;
+    let rider = 0, armor = 0;
+    if (t >= 1 && m >= 2) rider = Math.max(1, Math.round(quota * (t === 1 ? 0.25 : 0.3)));
+    if (t >= 2 && m >= 5) armor = Math.max(1, Math.round(quota * 0.25));
+    function place(kind, n) {
+      for (let c = 0; c < n; c++) {
+        let idx = Math.max(0, Math.min(quota - 1, Math.round((c + 1) * quota / (n + 1)) - 1));
+        let guard = 0;
+        while (arr[idx] !== "shield" && guard < quota) { idx = (idx + 1) % quota; guard++; }
+        if (arr[idx] === "shield") arr[idx] = kind;
+      }
+    }
+    place("armor", armor);
+    place("rider", rider);
+    return arr;
+  }
+  function rosterText() {
+    const c = { shield: 0, rider: 0, armor: 0 };
+    (S.roster || []).forEach(function (k) { c[k] = (c[k] || 0) + 1; });
+    const out = [];
+    Object.keys(E_KINDS).forEach(function (k) {
+      if (c[k]) out.push(E_KINDS[k].name + c[k]);
+    });
+    return out.join(" ");
+  }
+
+  function stageInfo(i) {
+    i = Math.max(0, Math.min(TOTAL - 1, i));
+    const m = Math.floor(i / 3), t = i % 3;
+    return { map: MAP_POOL[m], tier: TIERS[t], mapIdx: m, tierIdx: t, no: i + 1 };
+  }
+
+  /* ================= 军衔（战功由名将之路负责，这里只显示称号） ================= */
+  const RANKS = ["兵卒", "伍长", "什长", "队率", "屯长", "军侯", "军司马",
+                 "校尉", "中郎将", "偏将军", "征西将军", "大将军"];
+  function rankOf(stage) {
+    return RANKS[Math.min(RANKS.length - 1, Math.floor(stage / 5))];
+  }
+
+  /* ================= 道具（6 种，参考坦克大战的道具位） ================= */
+  const ITEMS = [
+    { k: "crossbow", glyph: "弩", color: "#ffd76a", desc: "诸葛连弩：连发 10 秒" },
+    { k: "vine",     glyph: "甲", color: "#8fd06a", desc: "藤甲：8 秒刀箭不侵" },
+    { k: "fire",     glyph: "火", color: "#ff8a3d", desc: "火油罐：焚尽场上敌军" },
+    { k: "array",    glyph: "阵", color: "#7fb8ff", desc: "八阵图：敌军定身 6 秒" },
+    { k: "wall",     glyph: "壁", color: "#c3ccda", desc: "铁壁：营前木栅变石墙 15 秒" },
+    { k: "wine",     glyph: "酒", color: "#ff9ecb", desc: "犒军酒：营寨 +1 耐久，主将 +1 命" }
+  ];
+
+  /* ================= 存档 ================= */
+  const STORE_KEY = "sy_coins_v1";
+  const STAGE_KEY = "sy_stage_v1";
+  let coins = (function () {
+    try {
+      const v = parseInt(localStorage.getItem(STORE_KEY), 10);
+      return isNaN(v) ? 30 : v;
+    } catch (e) { return 30; }
+  })();
+  function saveCoins() {
+    try { localStorage.setItem(STORE_KEY, String(coins)); } catch (e) {}
+  }
+  let savedStage = (function () {
+    try {
+      const v = parseInt(localStorage.getItem(STAGE_KEY), 10);
+      return isNaN(v) ? 0 : Math.max(0, Math.min(TOTAL - 1, v));
+    } catch (e) { return 0; }
+  })();
+  function saveStage(n) {
+    savedStage = Math.max(0, Math.min(TOTAL - 1, n));
+    try { localStorage.setItem(STAGE_KEY, String(savedStage)); } catch (e) {}
+  }
+
+  /* ================= 画布与素材 ================= */
+  const cv = document.getElementById("game");
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  /* ================= 自适应布局：棋盘吃满可用空间，横屏时按钮分列两侧 ================= */
+  const elApp = document.getElementById("app");
+  const elWrap = document.getElementById("stageWrap");
+  const elHud = document.getElementById("hud");
+  const elPad = document.getElementById("pad");
+  const elTips = document.getElementById("tips");
+  function fitLayout() {
+    const W = elApp.clientWidth, H = elApp.clientHeight;
+    if (W < 2 || H < 2) return;
+    const land = W > H * 1.02;            // 横屏：棋盘居中，摇杆贴左、射击贴右
+    document.body.classList.toggle("land", land);
+    const hudH = elHud.offsetHeight + 10;
+    let s;
+    if (land) {
+      const side = document.getElementById("dpad").offsetWidth + 26;
+      s = Math.min(W - side * 2, H - hudH - 6, 780);
+    } else {
+      const padH = elPad.offsetHeight + 6;
+      s = Math.min(W - 12, H - hudH - padH - elTips.offsetHeight - 6, 780);
+    }
+    s = Math.max(160, Math.floor(Math.min(s, W - 8, H - 8)));
+    elWrap.style.width = s + "px";
+    elWrap.style.height = s + "px";
+  }
+  fitLayout();
+  window.addEventListener("resize", fitLayout);
+  window.addEventListener("orientationchange", function () { setTimeout(fitLayout, 140); });
+  if (window.ResizeObserver) { try { new ResizeObserver(fitLayout).observe(elApp); } catch (e) {} }
+
+  function makeTile(kind) {
+    const c = document.createElement("canvas");
+    c.width = CELL; c.height = CELL;
+    const g = c.getContext("2d");
+    if (kind === T_GRASS) {
+      g.fillStyle = "#60b044"; g.fillRect(0, 0, CELL, CELL);
+      g.fillStyle = "#6ebe50";
+      [[4, 5, 2], [22, 8, 2], [12, 20, 2], [26, 24, 2], [6, 27, 2]].forEach(function (d) {
+        g.fillRect(d[0], d[1], d[2], d[2]);
+      });
+      g.fillStyle = "#54a03a";
+      [[16, 12, 2], [30, 16, 2], [2, 18, 2], [20, 29, 2]].forEach(function (d) {
+        g.fillRect(d[0], d[1], d[2], d[2]);
+      });
+    } else if (kind === T_FENCE) {
+      g.fillStyle = "#5c3c22"; g.fillRect(0, 0, CELL, CELL);
+      for (let i = 0; i < 2; i++) {
+        const x0 = i * 16;
+        g.fillStyle = "#c68a4a"; g.fillRect(x0 + 1, 0, 14, CELL);
+        g.fillStyle = "#e2ac6c"; g.fillRect(x0 + 1, 0, 3, CELL);
+        g.fillStyle = "#a06a34"; g.fillRect(x0 + 12, 0, 3, CELL);
+      }
+      g.fillStyle = "#7a4e28"; g.fillRect(0, 7, CELL, 4);
+      g.fillStyle = "#aa7440"; g.fillRect(0, 7, CELL, 2);
+      g.fillStyle = "#7a4e28"; g.fillRect(0, 22, CELL, 4);
+      g.fillStyle = "#aa7440"; g.fillRect(0, 22, CELL, 2);
+    } else if (kind === T_STONE) {
+      g.fillStyle = "#3e4654"; g.fillRect(0, 0, CELL, CELL);
+      for (let r = 0; r < 4; r++) {
+        const y0 = r * 8, off = r % 2 === 0 ? 0 : 8;
+        for (let cidx = -1; cidx < 3; cidx++) {
+          const x0 = cidx * 16 + off;
+          g.fillStyle = "#b8c2ce"; g.fillRect(x0 + 1, y0 + 1, 14, 6);
+          g.fillStyle = "#d8e0ea"; g.fillRect(x0 + 1, y0 + 1, 14, 2);
+          g.fillStyle = "#98a2b0"; g.fillRect(x0 + 1, y0 + 6, 14, 1);
+        }
+      }
+    } else if (kind === T_WATER) {
+      g.fillStyle = "#2f6fa8"; g.fillRect(0, 0, CELL, CELL);
+      g.fillStyle = "#3f8ecb";
+      for (let y = 0; y < CELL; y += 8) g.fillRect((y % 16 === 0 ? 2 : 10), y + 2, 12, 3);
+      g.fillStyle = "#63b0e0";
+      g.fillRect(6, 6, 8, 2); g.fillRect(18, 22, 8, 2);
+    } else if (kind === T_REED) {
+      return makeTile(T_GRASS);              // 芦苇荡：地面仍是草地，芦苇另画一层盖在单位上
+    } else if (kind === T_MUD) {
+      g.fillStyle = "#7d6340"; g.fillRect(0, 0, CELL, CELL);
+      g.fillStyle = "#6b5233";
+      [[3, 4, 9, 5], [18, 9, 10, 6], [7, 20, 12, 5], [20, 26, 9, 4]].forEach(function (d) {
+        g.fillRect(d[0], d[1], d[2], d[3]);
+      });
+      // 积水：让人一眼看出「能走但会陷」
+      g.fillStyle = "rgba(108,146,158,.55)";
+      g.fillRect(9, 12, 10, 5); g.fillRect(19, 24, 8, 4);
+      g.fillStyle = "rgba(150,182,192,.5)";
+      g.fillRect(11, 13, 5, 2); g.fillRect(21, 25, 4, 1);
+      g.fillStyle = "rgba(46,32,16,.35)";
+      g.fillRect(4, 27, 4, 3); g.fillRect(26, 6, 3, 2);
+    }
+    return c;
+  }
+
+  /* 芦苇荡覆盖层：透明的芦苇丛，画在单位之上，用来遮住敌军 */
+  function makeReed() {
+    const c = document.createElement("canvas");
+    c.width = CELL; c.height = CELL;
+    const g = c.getContext("2d");
+    // 整格压一层暗绿，保证能从视觉上「藏住」单位
+    g.fillStyle = "rgba(30,74,36,.34)";
+    g.fillRect(0, 0, CELL, CELL);
+    const stalks = [
+      [3, 30, 0], [7, 24, 1], [11, 31, 0], [15, 26, 1],
+      [19, 30, 0], [23, 25, 1], [27, 29, 0], [30, 23, 1]
+    ];
+    stalks.forEach(function (s) {
+      const x = s[0], top = CELL - s[1];
+      g.strokeStyle = s[2] ? "#3f8a42" : "#2f6b34";
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(x, CELL); g.lineTo(x + (s[2] ? -1 : 1), top); g.stroke();
+      g.fillStyle = s[2] ? "#63b04f" : "#4f9c4a";
+      g.fillRect(x - 4, top - 1, 9, 3);
+      g.fillRect(x - 6, top + 7, 7, 3);
+      g.fillRect(x + 2, top + 13, 6, 2);
+    });
+    g.fillStyle = "rgba(18,44,22,.5)";
+    g.fillRect(0, CELL - 7, CELL, 7);
+    return c;
+  }
+  const TILES = [makeTile(T_GRASS), makeTile(T_FENCE), makeTile(T_STONE),
+                 makeTile(T_WATER), makeTile(T_REED), makeTile(T_MUD)];
+  const REED_TILE = makeReed();
+
+  const IMG = { enemy: new Image() };
+  IMG.enemy.src = "assets/enemy_yellow.png";
+
+  /* 主将皮肤：黄忠（老将黄衫）／赵云（银甲白袍） */
+  const HERO_SKINS = {
+    huangzhong: { name: "黄忠", idle: "assets/archer_idle.png", draw: "assets/archer_draw.png" },
+    zhaoyun:    { name: "赵云", idle: "assets/zhaoyun_idle.png", draw: "assets/zhaoyun_draw.png" }
+  };
+  const SKIN_KEY = "sy_hero_v1";
+  let heroSkin = (function () {
+    try { return localStorage.getItem(SKIN_KEY) === "zhaoyun" ? "zhaoyun" : "huangzhong"; }
+    catch (e) { return "huangzhong"; }
+  })();
+  const HERO_IMG = { huangzhong: { idle: new Image(), draw: new Image() },
+                     zhaoyun: { idle: new Image(), draw: new Image() } };
+  Object.keys(HERO_SKINS).forEach(function (k) {
+    HERO_IMG[k].idle.src = HERO_SKINS[k].idle;
+    HERO_IMG[k].draw.src = HERO_SKINS[k].draw;
+  });
+
+  /* ================= 音效：WebAudio 合成 ================= */
+  let actx = null;
+  function audio() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    return actx;
+  }
+  function beep(freq, dur, type, vol) {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.value = vol === undefined ? 0.06 : vol;
+    o.connect(g); g.connect(a.destination);
+    const t = a.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur);
+  }
+  function noise(dur, vol, filterFreq) {
+    const a = audio(); if (!a) return;
+    const len = Math.floor(a.sampleRate * dur);
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = a.createBufferSource(); s.buffer = buf;
+    const f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filterFreq || 900;
+    const g = a.createGain(); g.gain.value = vol || 0.12;
+    s.connect(f); f.connect(g); g.connect(a.destination);
+    s.start();
+  }
+  /* 采样音效：弓弦 / 爆响（WAV，多个副本轮流播，便于连发） */
+  const SAMPLE = { shoot: [], boom: [] };
+  (function preloadSamples() {
+    function load(name, src, n) {
+      for (let i = 0; i < n; i++) {
+        const a = new Audio(src);
+        a.preload = "auto";
+        a.volume = 0.5;
+        SAMPLE[name].push(a);
+      }
+    }
+    load("shoot", "assets/sfx_shoot.wav", 4);
+    load("boom", "assets/sfx_boom.wav", 3);
+  })();
+  const sampleIdx = { shoot: 0, boom: 0 };
+  function playSample(name, vol) {
+    const pool = SAMPLE[name];
+    if (!pool || !pool.length) return false;
+    const a = pool[sampleIdx[name] % pool.length];
+    sampleIdx[name]++;
+    try {
+      a.currentTime = 0;
+      a.volume = vol === undefined ? 0.5 : vol;
+      const p = a.play();
+      if (p && p.catch) p.catch(function () {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  const SFX = {
+    shoot: function () { if (!playSample("shoot", 0.4)) { beep(880, 0.07, "square", 0.05); beep(440, 0.05, "square", 0.03); } },
+    hit: function () { noise(0.12, 0.1, 1600); },
+    boom: function () { if (!playSample("boom", 0.5)) { noise(0.32, 0.16, 700); beep(120, 0.22, "sawtooth", 0.07); } },
+    spawn: function () { beep(300, 0.06, "triangle", 0.04); },
+    hurt: function () { beep(200, 0.18, "sawtooth", 0.08); },
+    pickup: function () { [660, 880, 1180].forEach(function (f, i) { setTimeout(function () { beep(f, 0.1, "triangle", 0.06); }, i * 70); }); },
+    win: function () { [523, 659, 784, 1046].forEach(function (f, i) { setTimeout(function () { beep(f, 0.14, "square", 0.06); }, i * 110); }); },
+    lose: function () { [392, 330, 262].forEach(function (f, i) { setTimeout(function () { beep(f, 0.22, "sawtooth", 0.07); }, i * 160); }); }
+  };
+
+  /* ================= 背景音乐：生成的曲子，循环播放 ================= */
+  const bgmEl = document.getElementById("bgm");
+  const Music = (function () {
+    let on = true;
+    try { on = localStorage.getItem("sy_music_v1") !== "0"; } catch (e) {}
+    let base = 0.5;               // 正常音量
+    function apply(v) { try { bgmEl.volume = Math.max(0, Math.min(1, v)); } catch (e) {} }
+    apply(on ? base : 0);
+    return {
+      start: function () {
+        if (!on) return;
+        apply(base);
+        try {
+          const p = bgmEl.play();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      },
+      stop: function () { try { bgmEl.pause(); } catch (e) {} },
+      duck: function (v) { apply(on ? base * v : 0); },
+      toggle: function () {
+        on = !on;
+        try { localStorage.setItem("sy_music_v1", on ? "1" : "0"); } catch (e) {}
+        if (on) this.start(); else { apply(0); this.stop(); }
+        return on;
+      },
+      isOn: function () { return on; },
+      stats: function () { return (bgmEl.paused ? "paused" : "playing") + " rs" + bgmEl.readyState + " dur" + Math.round(bgmEl.duration || 0); }
+    };
+  })();
+
+  /* ================= 游戏状态 ================= */
+  const S = {
+    scene: "title",
+    stage: 0,
+    info: null,
+    grid: [], hp: [],
+    hero: null,
+    enemies: [], arrows: [], fx: [],
+    spawned: 0, quota: 0, timeLeft: ROUND_TIME,
+    kills: 0, hearts: 3, baseAlive: true, baseHp: 3,
+    spawnTimer: 0, spawnIdx: 0,
+    rapidUntil: 0, invulUntil: 0, freezeUntil: 0, fortifyUntil: 0,
+    drop: null, toast: null,
+    win: false, embed: false, rank: ""
+  };
+
+  const DUR_HERO = 110;
+  const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+  function loadStage(n) {
+    S.stage = n;
+    const info = stageInfo(n);
+    S.info = info;
+    const L = info.map;
+    S.grid = L.map.map(function (row) {
+      return row.split("").map(function (ch) {
+        if (ch === "B") return T_FENCE;
+        if (ch === "S") return T_STONE;
+        if (ch === "W") return T_WATER;
+        if (ch === "R") return T_REED;
+        if (ch === "M") return T_MUD;
+        return T_GRASS;
+      });
+    });
+    for (let y = BASE_R; y < BASE_R + 2; y++) {
+      for (let x = BASE_C; x < BASE_C + 2; x++) S.grid[y][x] = T_GRASS;
+    }
+    BASE_WALL.forEach(function (p) { S.grid[p[1]][p[0]] = T_FENCE; });
+    S.grid[12][3] = T_GRASS;
+    S.hp = S.grid.map(function (row) {
+      return row.map(function (t) { return t === T_FENCE ? 2 : 0; });
+    });
+    SPAWNS.forEach(function (p) { S.grid[p[1]][p[0]] = T_GRASS; });
+
+    S.quota = info.tier.quota + Math.floor(info.mapIdx / 7);
+    S.roster = buildRoster(info, S.quota);
+    S.spawned = 0; S.enemies = []; S.arrows = []; S.fx = [];
+    S.timeLeft = ROUND_TIME; S.baseAlive = true; S.hearts = 3; S.baseHp = 3;
+    S.spawnTimer = 1600; S.spawnIdx = 0; S.kills = 0;
+    S.introT = 0; S.overtime = false; S.elapsed = 0;
+    S.rapidUntil = 0; S.invulUntil = 0; S.freezeUntil = 0; S.fortifyUntil = 0;
+    S.drop = null; S.toast = null;
+    S.hero = { cx: 3, cy: 12, dir: "up", moving: false, t: 0, fx: 3, fy: 12, cool: 0, owner: "hero" };
+  }
+
+  function isSolid(x, y) {
+    if (x < 0 || y < 0 || x >= G || y >= G) return true;
+    const t = S.grid[y][x];
+    if (t === T_FENCE || t === T_STONE || t === T_WATER) return true;
+    if (x >= BASE_C && x < BASE_C + 2 && y >= BASE_R && y < BASE_R + 2) return true;
+    return false;
+  }
+  function isBlockedForArrow(x, y) {
+    if (x < 0 || y < 0 || x >= G || y >= G) return true;
+    const t = S.grid[y][x];
+    return t === T_FENCE || t === T_STONE;
+  }
+  function enemyAt(x, y, skip) {
+    for (let i = 0; i < S.enemies.length; i++) {
+      const e = S.enemies[i];
+      if (e === skip) continue;
+      if (e.cx === x && e.cy === y) return e;
+    }
+    return null;
+  }
+
+  /* ================= 移动 ================= */
+  function startMove(e, dir, dur) {
+    const d = DIRS[dir]; if (!d) return false;
+    e.dir = dir;
+    if (e.moving) return false;
+    const nx = e.cx + d[0], ny = e.cy + d[1];
+    if (isSolid(nx, ny)) return false;
+    if (enemyAt(nx, ny, e)) return false;
+    if (e.owner === "enemy" && S.hero && nx === S.hero.cx && ny === S.hero.cy) return false;
+    e.fx = e.cx; e.fy = e.cy;
+    e.cx = nx; e.cy = ny;
+    e.moving = true; e.t = 0;
+    e.dur = dur * (S.grid[ny][nx] === T_MUD ? 1.7 : 1);   // 泥沼：脚步变慢
+    return true;
+  }
+
+  /* ================= 射击 ================= */
+  function fire(who) {
+    const cx = who.cx * CELL + CELL / 2, cy = who.cy * CELL + CELL / 2;
+    const d = DIRS[who.dir] || [0, -1];
+    S.arrows.push({
+      x: cx + d[0] * 12, y: cy + d[1] * 12,
+      dx: d[0], dy: d[1], owner: who.owner, life: 1400
+    });
+    if (who.owner === "hero") SFX.shoot(); else beep(520, 0.05, "square", 0.025);
+  }
+
+  /* ================= 输入 ================= */
+  const keyDir = {};
+  let fireHeld = false;
+  const KEYMAP = {
+    ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
+    w: "up", s: "down", a: "left", d: "right",
+    W: "up", S: "down", A: "left", D: "right"
+  };
+  window.addEventListener("keydown", function (ev) {
+    if (KEYMAP[ev.key]) { keyDir[KEYMAP[ev.key]] = true; ev.preventDefault(); }
+    if (ev.key === " " || ev.key === "j" || ev.key === "J") { fireHeld = true; ev.preventDefault(); }
+    if (ev.key === "p" || ev.key === "P") togglePause();
+  });
+  window.addEventListener("keyup", function (ev) {
+    if (KEYMAP[ev.key]) keyDir[KEYMAP[ev.key]] = false;
+    if (ev.key === " " || ev.key === "j" || ev.key === "J") fireHeld = false;
+  });
+
+  const touchDir = {};
+  document.querySelectorAll("#dpad button").forEach(function (b) {
+    const dir = b.getAttribute("data-dir");
+    const on = function (e) { e.preventDefault(); touchDir[dir] = true; };
+    const off = function (e) { e.preventDefault(); touchDir[dir] = false; };
+    b.addEventListener("pointerdown", on);
+    b.addEventListener("pointerup", off);
+    b.addEventListener("pointercancel", off);
+    b.addEventListener("pointerleave", off);
+  });
+  const fireBtn = document.getElementById("fire");
+  fireBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); fireHeld = true; });
+  fireBtn.addEventListener("pointerup", function (e) { e.preventDefault(); fireHeld = false; });
+  fireBtn.addEventListener("pointercancel", function () { fireHeld = false; });
+
+  function currentDir() {
+    const order = ["up", "down", "left", "right"];
+    for (let i = 0; i < order.length; i++) {
+      const d = order[i];
+      if (keyDir[d] || touchDir[d]) return d;
+    }
+    return null;
+  }
+
+  let BOT = false;
+  function botDir(hero) {
+    let best = null, bd = 1e9;
+    S.enemies.forEach(function (e) {
+      if (e.spawning > 0) return;
+      const d = Math.abs(e.cx - hero.cx) + Math.abs(e.cy - hero.cy);
+      if (d < bd) { bd = d; best = e; }
+    });
+    if (!best) return hero.dir;
+    if (best.cx === hero.cx) return best.cy > hero.cy ? "down" : "up";
+    return best.cx > hero.cx ? "right" : "left";
+  }
+
+  /* ================= 道具判定 ================= */
+  function maybeDrop(cx, cy, force) {
+    if (S.drop) return;
+    if (!force && Math.random() > 0.22 && S.kills !== 3) return;
+    if (isSolid(cx, cy)) return;
+    if (cx === S.hero.cx && cy === S.hero.cy) return;
+    const t = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    S.drop = { cx: cx, cy: cy, item: t, t: 0 };
+  }
+
+  function applyItem(item) {
+    const now = performance.now();
+    if (item.k === "crossbow") S.rapidUntil = now + 10000;
+    else if (item.k === "vine") S.invulUntil = now + 8000;
+    else if (item.k === "array") S.freezeUntil = now + 6000;
+    else if (item.k === "wall") {
+      S.fortifyUntil = now + 15000;
+      BASE_WALL.forEach(function (p) {
+        S.grid[p[1]][p[0]] = T_STONE;
+        S.hp[p[1]][p[0]] = 0;
+      });
+    } else if (item.k === "wine") {
+      S.baseHp = Math.min(5, S.baseHp + 1);
+      S.hearts = Math.min(5, S.hearts + 1);
+    } else if (item.k === "fire") {
+      for (let i = S.enemies.length - 1; i >= 0; i--) {
+        const e = S.enemies[i];
+        addFx(e.cx, e.cy, "#ff8a3d");
+        S.enemies.splice(i, 1);
+        S.kills++;
+      }
+      SFX.boom();
+    }
+    S.toast = { text: item.desc, t: 0, color: item.color };
+    SFX.pickup();
+  }
+
+  /* ================= 更新 ================= */
+  function update(dt) {
+    if (S.scene !== "play") return;
+    if (S.introT > 0) { S.introT -= dt; return; }   // 开场过场：1.5 秒内全冻结
+    S.elapsed += dt / 1000;
+
+    S.timeLeft -= dt / 1000;
+    if (S.timeLeft <= 0) {
+      S.timeLeft = 0;
+      // 宽恕：差最后一个敌人也算守下
+      if (S.kills >= S.quota - 1) { endRound(true, "时辰已到，贼势已溃"); return; }
+      // 一次性加时 30 秒
+      if (!S.overtime) {
+        S.overtime = true;
+        S.timeLeft = 30;
+        S.toast = { text: "粮草告急！加时 30 秒", t: 0, color: "#ffd76a" };
+        SFX.hurt();
+        return;
+      }
+      endRound(false, "粮尽撤退，时辰已到");
+      return;
+    }
+
+    // 铁壁到期：营前石墙退回木栅
+    if (S.fortifyUntil && performance.now() > S.fortifyUntil) {
+      S.fortifyUntil = 0;
+      BASE_WALL.forEach(function (p) {
+        if (S.grid[p[1]][p[0]] === T_STONE) { S.grid[p[1]][p[0]] = T_FENCE; S.hp[p[1]][p[0]] = 2; }
+      });
+    }
+
+    const hero = S.hero;
+    if (hero.moving) {
+      hero.t += dt / DUR_HERO;
+      if (hero.t >= 1) { hero.moving = false; hero.t = 0; }
+    }
+    const want = BOT ? botDir(hero) : currentDir();
+    if (BOT) fireHeld = true;
+    if (want && want !== hero.dir) {
+      hero.dir = want;
+      if (!hero.moving) startMove(hero, want, DUR_HERO);
+    } else if (want && !hero.moving) {
+      startMove(hero, want, DUR_HERO);
+    }
+
+    // 拾取
+    if (S.drop && hero.cx === S.drop.cx && hero.cy === S.drop.cy) {
+      const it = S.drop.item;
+      S.drop = null;
+      applyItem(it);
+    }
+    if (S.drop) {
+      S.drop.t += dt;
+      if (S.drop.t > 16000) S.drop = null;
+    }
+    if (S.toast) {
+      S.toast.t += dt;
+      if (S.toast.t > 2200) S.toast = null;
+    }
+
+    // 射击
+    hero.cool -= dt;
+    const rapid = performance.now() < S.rapidUntil;
+    if (fireHeld && hero.cool <= 0) {
+      fire(hero);
+      hero.cool = rapid ? 130 : 330;
+    }
+
+    // 出兵
+    const frozen = performance.now() < S.freezeUntil;
+    S.spawnTimer -= dt;
+    if (S.spawned < S.quota && S.enemies.length < S.info.tier.max && S.spawnTimer <= 0) {
+      spawnEnemy();
+      S.spawnTimer = S.info.tier.gap;
+    }
+
+    // 敌人
+    S.enemies.forEach(function (e) {
+      if (e.spawning > 0) { e.spawning -= dt; return; }
+      if (e.hurtT > 0) e.hurtT -= dt;
+      if (frozen) return;
+      if (e.moving) {
+        e.t += dt / e.dur;
+        if (e.t >= 1) { e.moving = false; e.t = 0; e.think = 0; }
+      }
+      e.think -= dt;
+      if (!e.moving) {
+        let dir = decideDir(e, e.dir);
+        startMove(e, dir, S.info.tier.dur);
+        const dd = DIRS[e.dir] || [0, 1];
+        const ax = e.cx + dd[0], ay = e.cy + dd[1];
+        if (ax >= 0 && ay >= 0 && ax < G && ay < G &&
+            S.grid[ay][ax] === T_FENCE && e.cool <= 0) {
+          fire(e); e.cool = 700;
+        }
+      }
+      e.cool -= dt;
+      if (e.cool <= 0) {
+        e.cool = 1500 + Math.random() * 1200;
+        if (Math.random() < S.info.tier.fireRate) fire(e);
+      }
+    });
+
+    // 箭矢
+    for (let i = S.arrows.length - 1; i >= 0; i--) {
+      const a = S.arrows[i];
+      a.x += a.dx * 0.24 * dt;
+      a.y += a.dy * 0.24 * dt;
+      a.life -= dt;
+
+      const gx = Math.floor(a.x / CELL), gy = Math.floor(a.y / CELL);
+      if (a.x < 0 || a.y < 0 || a.x > SIZE || a.y > SIZE || a.life <= 0 ||
+          gx < 0 || gy < 0 || gx >= G || gy >= G) { S.arrows.splice(i, 1); continue; }
+
+      if (isBlockedForArrow(gx, gy)) {
+        const t = S.grid[gy][gx];
+        if (t === T_FENCE) {
+          S.hp[gy][gx] = (S.hp[gy][gx] || 1) - 1;
+          if (S.hp[gy][gx] <= 0) { S.grid[gy][gx] = T_GRASS; addFx(gx, gy, "#c68a4a"); }
+          SFX.hit();
+        } else SFX.hit();
+        S.arrows.splice(i, 1); continue;
+      }
+
+      if (gx >= BASE_C && gx < BASE_C + 2 && gy >= BASE_R && gy < BASE_R + 2) {
+        S.baseHp -= 1;
+        addFx(gx, gy, "#ff8a3d");
+        S.arrows.splice(i, 1);
+        if (S.baseHp <= 0) {
+          S.baseAlive = false;
+          SFX.boom();
+          endRound(false, "大营被破");
+        } else SFX.hurt();
+        continue;
+      }
+
+      if (a.owner === "hero") {
+        let spent = false;
+        for (let k = 0; k < S.enemies.length; k++) {
+          const e = S.enemies[k];
+          if (e.spawning > 0) continue;
+          const ex = e.cx * CELL + CELL / 2, ey = e.cy * CELL + CELL / 2;
+          if (Math.abs(a.x - ex) < 15 && Math.abs(a.y - ey) < 15) {
+            e.hp -= 1;
+            e.hurtT = 260;
+            spent = true;
+            if (e.hp > 0) {
+              // 重甲：中一箭不死，闪白、脚步一顿
+              addFx(e.cx, e.cy, "#ffffff");
+              SFX.hit();
+              e.moving = false; e.t = 0; e.think = 0;
+            } else {
+              S.enemies.splice(k, 1);
+              S.kills++;
+              addFx(e.cx, e.cy, "#ffd76a");
+              SFX.boom();
+              maybeDrop(e.cx, e.cy, e.target);
+            }
+            break;
+          }
+        }
+        if (spent) { S.arrows.splice(i, 1); continue; }
+      } else {
+        const hx = hero.cx * CELL + CELL / 2, hy = hero.cy * CELL + CELL / 2;
+        if (Math.abs(a.x - hx) < 14 && Math.abs(a.y - hy) < 14) {
+          S.arrows.splice(i, 1);
+          if (performance.now() < S.invulUntil) continue;   // 护盾 / 藤甲挡箭
+          S.hearts--;
+          SFX.hurt();
+          addFx(hero.cx, hero.cy, "#ff6b52");
+          S.invulUntil = performance.now() + 1400;     // 中箭后短暂无敌，避免被连击
+          if (S.hearts <= 0) endRound(false, "主将力竭");
+          continue;
+        }
+      }
+    }
+
+    // 箭矢对撞：我方箭可以击落敌方箭（坦克大战的拆弹手感）
+    for (let i = 0; i < S.arrows.length; i++) {
+      const a = S.arrows[i];
+      if (a.dead) continue;
+      for (let j = i + 1; j < S.arrows.length; j++) {
+        const b = S.arrows[j];
+        if (b.dead || a.owner === b.owner) continue;
+        if (Math.abs(a.x - b.x) < 9 && Math.abs(a.y - b.y) < 9) {
+          a.dead = true; b.dead = true;
+          addFx((a.x + b.x) / 2 / CELL, (a.y + b.y) / 2 / CELL, "#fff6d0");
+          SFX.hit();
+          break;
+        }
+      }
+    }
+    for (let i = S.arrows.length - 1; i >= 0; i--) {
+      if (S.arrows[i].dead) S.arrows.splice(i, 1);
+    }
+
+    for (let i = S.fx.length - 1; i >= 0; i--) {
+      S.fx[i].t += dt;
+      if (S.fx[i].t > 380) S.fx.splice(i, 1);
+    }
+
+    if (S.spawned >= S.quota && S.enemies.length === 0) {
+      endRound(true, "第 " + S.info.no + " 关已守下");
+    }
+  }
+
+  function decideDir(e, old) {
+    const opts = [];
+    const elapsed = ROUND_TIME - S.timeLeft;
+    const aggro = Math.min(0.72,
+      S.info.tier.aggro + (E_KINDS[e.kind] || E_KINDS.shield).aggroAdd + elapsed * S.info.tier.rise / 1000);
+    const want = [];
+    if (e.cy < BASE_R) want.push("down");
+    if (e.cx < BASE_C) want.push("right");
+    if (e.cx > BASE_C + 1) want.push("left");
+    Object.keys(DIRS).forEach(function (d) {
+      const dd = DIRS[d];
+      const nx = e.cx + dd[0], ny = e.cy + dd[1];
+      if (!isSolid(nx, ny) && !enemyAt(nx, ny, e)) opts.push(d);
+    });
+    if (!opts.length) return old;
+    const forward = opts.indexOf(old) >= 0 ? old : null;
+    if (Math.random() < aggro) {
+      const pref = want.filter(function (d) { return opts.indexOf(d) >= 0; });
+      if (pref.length) return pref[Math.floor(Math.random() * pref.length)];
+      if (forward) return forward;
+    }
+    return opts[Math.floor(Math.random() * opts.length)];
+  }
+
+  function spawnEnemy() {
+    const p = SPAWNS[S.spawnIdx % SPAWNS.length];
+    S.spawnIdx++;
+    S.spawned++;
+    const kindKey = (S.roster && S.roster[S.spawned - 1]) || "shield";
+    const kind = E_KINDS[kindKey] || E_KINDS.shield;
+    const isTarget = S.spawned === 4 || S.spawned === 11 || S.spawned === 18;   // 闪烁目标兵：击杀必掉道具
+    S.enemies.push({
+      cx: p[0], cy: p[1], fx: p[0], fy: p[1], dir: "down",
+      moving: false, t: 0, dur: S.info.tier.dur * kind.durMul, think: 0,
+      cool: 1200, spawning: 700, owner: "enemy",
+      kind: kindKey, hp: kind.hp, target: isTarget, hurtT: 0
+    });
+    SFX.spawn();
+  }
+
+  function addFx(cx, cy, color) { S.fx.push({ cx: cx, cy: cy, color: color, t: 0 }); }
+
+  /* ================= 渲染 ================= */
+  function draw() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    for (let y = 0; y < G; y++) {
+      for (let x = 0; x < G; x++) {
+        const t = S.grid[y] ? S.grid[y][x] : T_GRASS;
+        ctx.drawImage(TILES[t] || TILES[0], x * CELL, y * CELL);
+        if (t === T_FENCE && S.hp && S.hp[y] && S.hp[y][x] === 1) {
+          ctx.fillStyle = "rgba(30,20,10,0.32)";
+          ctx.fillRect(x * CELL + 4, y * CELL + 6, CELL - 8, 3);
+          ctx.fillRect(x * CELL + 10, y * CELL + 20, CELL - 16, 3);
+        }
+      }
+    }
+
+    if (S.baseAlive) drawBase(); else drawRubble();
+
+    // 道具
+    if (S.drop) {
+      const bx = S.drop.cx * CELL, by = S.drop.cy * CELL;
+      const blink = Math.floor(S.drop.t / 240) % 2 === 0;
+      ctx.fillStyle = blink ? "#fff6d8" : S.drop.item.color;
+      ctx.fillRect(bx + 5, by + 5, CELL - 10, CELL - 10);
+      ctx.fillStyle = "rgba(20,14,6,.86)";
+      ctx.fillRect(bx + 7, by + 7, CELL - 14, CELL - 14);
+      ctx.fillStyle = S.drop.item.color;
+      ctx.font = "bold 17px 'Microsoft YaHei', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(S.drop.item.glyph, bx + CELL / 2, by + CELL / 2 + 1);
+      ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+    }
+
+    // 敌人
+    S.enemies.forEach(function (e) {
+      const pos = renderPos(e);
+      if (e.spawning > 0) {
+        const r = 4 + (1 - e.spawning / 700) * 12;
+        ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pos.x + CELL / 2, pos.y + CELL / 2, r, 0, Math.PI * 2);
+        ctx.stroke();
+        return;
+      }
+      const kind = E_KINDS[e.kind] || E_KINDS.shield;
+      const sc = kind.scale || 1;
+      const size = sc === 1 ? CELL : Math.round(CELL * sc);
+      const off = (CELL - size) / 2;
+      drawSprite(IMG.enemy, pos.x + off, pos.y + off, e.dir, size);
+      if (kind.tint) {
+        ctx.fillStyle = kind.tint;
+        ctx.fillRect(pos.x + 3, pos.y + 3, CELL - 6, CELL - 6);
+      }
+      if (e.hurtT > 0) {
+        ctx.fillStyle = "rgba(255,255,255," + (e.hurtT / 260 * 0.55).toFixed(2) + ")";
+        ctx.fillRect(pos.x + 2, pos.y + 2, CELL - 4, CELL - 4);
+      }
+      if (e.hp > 1) {   // 重甲：头顶紫色耐久条
+        ctx.fillStyle = "#c9a7ff";
+        ctx.fillRect(pos.x + CELL / 2 - 7, pos.y - 5, 14, 3);
+      }
+      if (e.target) {   // 闪烁目标兵：击杀必掉道具
+        const blink = Math.floor(performance.now() / 170) % 2 === 0;
+        ctx.strokeStyle = blink ? "#fff2a8" : "#ff9a3d";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pos.x + 1.5, pos.y + 1.5, CELL - 3, CELL - 3);
+      }
+    });
+
+    // 主角
+    const hero = S.hero;
+    if (hero) {
+      const pos = renderPos(hero);
+      const shooting = hero.cool > 240;
+      const skin = HERO_IMG[heroSkin] || HERO_IMG.huangzhong;
+      drawSprite(shooting ? skin.draw : skin.idle, pos.x, pos.y, hero.dir);
+      const now = performance.now();
+      if (now < S.invulUntil) {
+        ctx.strokeStyle = "#8fd06a"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pos.x + CELL / 2, pos.y + CELL / 2, CELL / 2 + 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (now < S.rapidUntil) {
+        ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 2;
+        ctx.strokeRect(pos.x + 1, pos.y + 1, CELL - 2, CELL - 2);
+      }
+    }
+
+    // 箭矢
+    S.arrows.forEach(function (a) {
+      ctx.strokeStyle = a.owner === "hero" ? "#fff7d6" : "#ffb27a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(a.x - a.dx * 7, a.y - a.dy * 7);
+      ctx.lineTo(a.x, a.y);
+      ctx.stroke();
+    });
+
+    // 芦苇荡：盖在单位之上，遮住敌军行进（坦克大战的树林）
+    for (let y = 0; y < G; y++) {
+      for (let x = 0; x < G; x++) {
+        if (S.grid[y] && S.grid[y][x] === T_REED) {
+          ctx.globalAlpha = 0.93;
+          ctx.drawImage(REED_TILE, x * CELL, y * CELL);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 特效
+    S.fx.forEach(function (f) {
+      const p = f.t / 380;
+      ctx.globalAlpha = 1 - p;
+      ctx.fillStyle = f.color;
+      const s = 8 + p * 22;
+      ctx.fillRect(f.cx * CELL + CELL / 2 - s / 2, f.cy * CELL + CELL / 2 - s / 2, s, s);
+      ctx.globalAlpha = 1;
+    });
+
+    // 定身提示
+    if (performance.now() < S.freezeUntil) {
+      ctx.strokeStyle = "rgba(127,184,255,.55)"; ctx.lineWidth = 3;
+      ctx.strokeRect(1.5, 1.5, SIZE - 3, SIZE - 3);
+    }
+
+    // 道具提示条
+    if (S.toast) {
+      const a = Math.min(1, (2200 - S.toast.t) / 400);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "rgba(10,14,8,.82)";
+      ctx.fillRect(8, SIZE - 30, SIZE - 16, 22);
+      ctx.fillStyle = S.toast.color;
+      ctx.font = "bold 13px 'Microsoft YaHei', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(S.toast.text, SIZE / 2, SIZE - 18);
+      ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+      ctx.globalAlpha = 1;
+    }
+
+    // 开场过场：第几关 · 地名 · 难度 · 敌兵构成
+    if (S.introT > 0 && S.info) {
+      const fade = Math.min(1, S.introT / 260);
+      ctx.globalAlpha = Math.min(1, 0.92 * fade + 0.1);
+      ctx.fillStyle = "rgba(8,12,7,.86)";
+      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd76a";
+      ctx.font = "bold 34px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("第 " + S.info.no + " 关", SIZE / 2, SIZE / 2 - 44);
+      ctx.fillStyle = "#eaf2df";
+      ctx.font = "bold 20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(S.info.map.name + " · " + S.info.tier.name + " " + S.info.tier.label, SIZE / 2, SIZE / 2 - 6);
+      ctx.fillStyle = "#9fd27a";
+      ctx.font = "14px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("敌军 " + S.quota + " 名 ｜ " + rosterText(), SIZE / 2, SIZE / 2 + 28);
+      ctx.fillStyle = "#ffb27a";
+      ctx.font = "13px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("守住大营，撑到敌军尽没", SIZE / 2, SIZE / 2 + 54);
+      ctx.textAlign = "start";
+    }
+  }
+
+  function renderPos(e) {
+    if (!e.moving) return { x: e.cx * CELL, y: e.cy * CELL };
+    const p = Math.min(1, e.t);
+    return {
+      x: (e.fx + (e.cx - e.fx) * p) * CELL,
+      y: (e.fy + (e.cy - e.fy) * p) * CELL
+    };
+  }
+
+  function drawSprite(img, x, y, dir, size) {
+    const s = size || CELL;
+    const ready = img && img.complete && img.naturalWidth > 0;
+    if (!ready) {
+      ctx.fillStyle = "#e8e2c8";
+      ctx.fillRect(x + 6, y + 6, s - 12, s - 12);
+      return;
+    }
+    if (dir === "left") {
+      ctx.save();
+      ctx.translate(x + s, y);
+      ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0, s, s);
+      ctx.restore();
+    } else {
+      ctx.drawImage(img, x, y, s, s);
+    }
+  }
+
+  function drawBase() {
+    const x = BASE_C * CELL, y = BASE_R * CELL, w = CELL * 2, h = CELL * 2;
+    ctx.fillStyle = "#7c5a32"; ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+    ctx.fillStyle = "#a67c46";
+    for (let i = 0; i < 6; i++) ctx.fillRect(x + 4 + i * 10, y + 4, 5, h - 8);
+    ctx.fillStyle = "#5b3f20";
+    ctx.fillRect(x + 8, y + h - 26, w - 16, 8);
+    ctx.fillStyle = "#3a2a16"; ctx.fillRect(x + w / 2 - 2, y + 4, 4, 26);
+    ctx.fillStyle = "#2f8f4e";
+    ctx.beginPath();
+    ctx.moveTo(x + w / 2 + 2, y + 6);
+    ctx.lineTo(x + w / 2 + 24, y + 12);
+    ctx.lineTo(x + w / 2 + 2, y + 20);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffd76a";
+    ctx.fillRect(x + w / 2 + 8, y + 11, 5, 5);
+
+    // 营寨耐久：最多 5 格
+    const maxPip = 5;
+    for (let i = 0; i < maxPip; i++) {
+      const px = x + 4 + i * 11;
+      ctx.fillStyle = i < S.baseHp ? "#7fe06a" : "#3a3f34";
+      ctx.fillRect(px, y - 7, 9, 5);
+      ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 1;
+      ctx.strokeRect(px + .5, y - 6.5, 8, 4);
+    }
+    if (S.baseHp <= 2) {
+      ctx.fillStyle = "rgba(20,12,6,.35)";
+      ctx.fillRect(x + 10, y + 14, 16, 8);
+      ctx.fillRect(x + 34, y + 30, 14, 10);
+    }
+  }
+
+  function drawRubble() {
+    const x = BASE_C * CELL, y = BASE_R * CELL, w = CELL * 2, h = CELL * 2;
+    ctx.fillStyle = "#3a3327"; ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+    ctx.fillStyle = "#6b5a3c";
+    for (let i = 0; i < 12; i++) {
+      ctx.fillRect(x + 10 + (i * 13) % 52, y + 12 + (i * 17) % 44, 7, 5);
+    }
+  }
+
+  /* ================= 回合流程 ================= */
+  const overlay = document.getElementById("overlay");
+  const dbg = document.getElementById("dbg");
+  let simError = "";
+  window.addEventListener("error", function (ev) {
+    dbg.style.display = "block";
+    simError = "ERR: " + ev.message;
+  });
+  const ovText = document.getElementById("ovText");
+  const btnStart = document.getElementById("btnStart");
+  const btnSolo = document.getElementById("btnSolo");
+  const btnHero = document.getElementById("btnHero");
+  const btnSelect = document.getElementById("btnSelect");
+
+  function showOverlay(html, mainLabel, mainAction, ghostLabel, ghostAction) {
+    ovText.innerHTML = html;
+    overlay.classList.remove("hide");
+    btnHero.style.display = "none";
+    btnSelect.style.display = "none";
+    btnStart.textContent = mainLabel;
+    btnStart.onclick = mainAction;
+    if (ghostLabel) {
+      btnSolo.textContent = ghostLabel;
+      btnSolo.style.display = "inline-block";
+      btnSolo.onclick = ghostAction;
+    } else {
+      btnSolo.style.display = "none";
+    }
+  }
+  function hideOverlay() { overlay.classList.add("hide"); }
+
+  function startStage(n, payTicket) {
+    if (payTicket) {
+      if (S.embed) {
+        post({ type: "sy:spend", coins: TICKET });
+      } else {
+        if (coins < TICKET) {
+          showOverlay("军饷不足，先去完成学习任务赚军饷吧。<br>当前军饷：" + coins,
+            "知道了", function () { toTitle(); });
+          return;
+        }
+        coins -= TICKET;
+        saveCoins();
+      }
+      updateHud();
+    }
+    loadStage(n);
+    S.introT = 1500;                              // 开场过场
+    S.invulUntil = performance.now() + 3000;      // 出生护盾 3 秒
+    S.scene = "play";
+    hideOverlay();
+    lastTick = performance.now();
+    ensureAudio();
+    Music.duck(1);
+  }
+
+  function endRound(win, reason) {
+    if (S.scene !== "play") return;
+    S.win = win;
+    S.scene = "over";
+    win ? SFX.win() : SFX.lose();
+    Music.duck(0.5);
+    const secs = Math.round(S.elapsed || (ROUND_TIME - S.timeLeft));
+    const no = S.info.no;
+    if (win) saveStage(Math.min(TOTAL - 1, no));
+    post({
+      type: "sy:result", win: win, stage: no, map: S.info.map.name,
+      tier: S.info.tier.name, kills: S.kills, secs: secs, reason: reason
+    });
+
+    const next = win && no < TOTAL;
+    const body =
+      (win ? "<span style='color:#ffd76a'>守营成功</span>" : "守营失败") + "<br>" + reason +
+      "<br>第 " + no + " 关 · " + S.info.map.name + " · " + S.info.tier.name +
+      "<br>斩敌 " + S.kills + " ｜ 用时 " + secs + " 秒" +
+      (win ? (next ? "<br>已解锁第 " + (no + 1) + " 关" : "<br>六十关全通，将军！") : "");
+
+    showOverlay(
+      body,
+      next ? "下一关（-6 军饷）" : "再战一局（-6 军饷）",
+      function () { startStage(next ? no : no - 1, true); },
+      win ? null : "退出",
+      function () { toTitle(); }
+    );
+    updateHud();
+  }
+
+  function toTitle() {
+    S.scene = "title";
+    Music.duck(0.6);
+    const info = stageInfo(savedStage);
+    const rank = S.rank || rankOf(savedStage);
+    loadStage(savedStage);
+    S.scene = "title";
+    showOverlay(
+      "三路黄巾来袭，守住大营。<br>" +
+      "主将：" + HERO_SKINS[heroSkin].name +
+      " ｜ 进度：第 " + info.no + " 关 / 60 · " + info.map.name + " · " + info.tier.name +
+      " ｜ 军衔：" + rank + "<br>" +
+      "每局 6 军饷，箭矢不限；一关 2 分钟。军饷不足请先完成学习任务。",
+      "出 兵",
+      function () { startStage(savedStage, true); },
+      "从头开始",
+      function () {
+        saveStage(0);
+        toTitle();
+      }
+    );
+    btnHero.style.display = "inline-block";
+    btnHero.textContent = "换将：" + HERO_SKINS[heroSkin].name + " ⇄ " +
+      HERO_SKINS[heroSkin === "zhaoyun" ? "huangzhong" : "zhaoyun"].name;
+    btnSelect.style.display = "inline-block";
+    updateHud();
+  }
+
+  /* 选关：已解锁到的关卡之前都能重打（每关照扣 6 军饷） */
+  function showStageSelect() {
+    S.scene = "title";
+    const maxOpen = savedStage;
+    let html = "已完成至第 " + (maxOpen + 1) + " 关，可挑任意已解锁关卡重打（每关 -6 军饷）。<div class='grid'>";
+    for (let i = 0; i < TOTAL; i++) {
+      const info = stageInfo(i);
+      const open = i <= maxOpen;
+      html += "<button class='sbtn" + (open ? "" : " lock") + (i === savedStage ? " now" : "") +
+        "' data-i='" + i + "'>" + (i + 1) + "<small>" + info.map.name + "·" + info.tier.name + "</small></button>";
+    }
+    html += "</div>";
+    showOverlay(html, "返 回", function () { toTitle(); });
+    ovText.querySelectorAll(".sbtn").forEach(function (b) {
+      if (b.classList.contains("lock")) return;
+      b.addEventListener("click", function () {
+        const i = parseInt(b.getAttribute("data-i"), 10);
+        if (isNaN(i)) return;
+        ensureAudio();
+        saveStage(i);
+        startStage(i, true);
+      });
+    });
+  }
+
+  function togglePause() {
+    if (S.scene === "play") {
+      S.scene = "pause";
+      Music.duck(0.25);
+      showOverlay("已暂停<br>按 P 或点下面按钮继续", "继续", function () {
+        S.scene = "play"; hideOverlay(); lastTick = performance.now(); Music.duck(1);
+      });
+    } else if (S.scene === "pause") {
+      S.scene = "play"; hideOverlay(); lastTick = performance.now(); Music.duck(1);
+    }
+  }
+
+  /* ================= 与名将之路主应用通信 ================= */
+  function post(msg) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(msg, "*");
+        S.embed = true;
+      }
+    } catch (e) {}
+  }
+  window.addEventListener("message", function (ev) {
+    const d = ev.data || {};
+    if (d.type === "mj:coins") {
+      coins = Number(d.coins) || 0;
+      S.embed = true;
+      updateHud();
+    } else if (d.type === "mj:rank") {
+      S.rank = String(d.rank || "");
+      updateHud();
+    } else if (d.type === "mj:start") {
+      S.embed = true;
+      coins = Number(d.coins) || coins;
+      const st = Number(d.stage);
+      startStage(isNaN(st) ? savedStage : Math.max(0, Math.min(TOTAL - 1, st - 1)), false);
+    }
+  });
+
+  function ensureAudio() {
+    const a = audio();
+    if (a && a.state === "suspended") a.resume();
+    Music.start();
+  }
+
+  /* ================= HUD ================= */
+  const hLevel = document.getElementById("hLevel");
+  const hName = document.getElementById("hName");
+  const hTier = document.getElementById("hTier");
+  const hLeft = document.getElementById("hLeft");
+  const hRank = document.getElementById("hRank");
+  const hCoins = document.getElementById("hCoins");
+  const hTime = document.getElementById("hTime");
+
+  function updateHud() {
+    const info = S.info || stageInfo(savedStage);
+    hLevel.textContent = info.no;
+    hName.textContent = info.map.name;
+    hTier.textContent = info.tier.label;
+    hLeft.textContent = Math.max(0, S.quota - S.kills);
+    hRank.textContent = S.rank || rankOf(savedStage);
+    hCoins.textContent = coins;
+    hTime.textContent = Math.ceil(S.timeLeft);
+  }
+
+  /* ================= 主循环 ================= */
+  let lastTick = 0;
+  let hudAcc = 0;
+  function loop(ts) {
+    if (!lastTick) lastTick = ts;
+    let dt = ts - lastTick;
+    lastTick = ts;
+    if (dt > 80) dt = 80;
+
+    update(dt);
+    draw();
+    if (dbg.style.display === "block") {
+      dbg.textContent = "scene=" + S.scene + " stage=" + (S.stage + 1) + " t=" + S.timeLeft.toFixed(1) +
+        " enemies=" + S.enemies.length + " spawned=" + S.spawned + " kills=" + S.kills +
+        " base=" + S.baseAlive + " bgm=" + Music.stats() +
+        (simError ? " | " + simError : "");
+    }
+    hudAcc += dt;
+    if (hudAcc > 200) { hudAcc = 0; updateHud(); }
+    requestAnimationFrame(loop);
+  }
+
+  btnStart.onclick = function () { ensureAudio(); startStage(savedStage, true); };
+
+  btnHero.onclick = function () {
+    heroSkin = heroSkin === "zhaoyun" ? "huangzhong" : "zhaoyun";
+    try { localStorage.setItem(SKIN_KEY, heroSkin); } catch (e) {}
+    toTitle();
+  };
+
+  btnSelect.onclick = function () { ensureAudio(); showStageSelect(); };
+
+  const btnMusic = document.getElementById("btnMusic");
+  function syncMusicBtn() {
+    btnMusic.classList.toggle("off", !Music.isOn());
+    btnMusic.textContent = Music.isOn() ? "♪ 乐" : "♪ 静";
+  }
+  btnMusic.onclick = function () {
+    ensureAudio();
+    Music.toggle();
+    syncMusicBtn();
+  };
+  syncMusicBtn();
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (S.scene === "play") togglePause();
+      Music.stop();
+    } else if (S.scene === "play") {
+      Music.start();
+      Music.duck(1);
+    }
+  });
+
+  loadStage(savedStage);
+  S.scene = "title";
+  toTitle();
+  syncMusicBtn();
+  requestAnimationFrame(loop);
+  post({ type: "sy:ready" });
+
+  /* 调试入口：?solo=1&stage=N 直接开打（不扣军饷）；?sim=秒 快进；?bot=1 托管 */
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("hero") === "zhaoyun" || q.get("hero") === "huangzhong") {
+      heroSkin = q.get("hero");
+      if (typeof toTitle === "function") toTitle();
+    }
+    let simSecs = Math.min(180, parseFloat(q.get("sim")) || 0);
+    const botVal = parseFloat(q.get("bot")) || 0;
+    BOT = q.get("bot") === "1" || botVal > 0;
+    if (botVal > 0) simSecs = Math.min(180, botVal);
+    const st = parseInt(q.get("stage"), 10);
+    const target = isNaN(st) ? savedStage : Math.max(0, Math.min(TOTAL - 1, st - 1));
+    if (q.get("solo") === "1" || simSecs > 0 || !isNaN(st)) {
+      if (q.get("solo") === "1" || simSecs > 0 || !isNaN(st)) startStage(target, false);
+    }
+    if (simSecs > 0) {
+      const step = 1000 / 60;
+      dbg.style.display = "block";
+      try {
+        for (let i = 0; i < simSecs * 60; i++) update(step);
+      } catch (err) {
+        simError = "SIM ERR @" + S.timeLeft.toFixed(1) + "s: " + (err && err.message);
+      }
+      updateHud();
+    }
+    // ?item=fire 等：把指定道具放在主将脚下，便于单项自测
+    const ik = q.get("item");
+    if (ik) {
+      const it = ITEMS.filter(function (x) { return x.k === ik; })[0];
+      if (it) { S.drop = { cx: S.hero.cx, cy: S.hero.cy, item: it, t: 0 }; update(16); }
+    }
+    // ?unlock=N 模拟已通关到第 N 关（仅调试）；?select=1 直接打开选关面板
+    const un = parseInt(q.get("unlock"), 10);
+    if (!isNaN(un)) { saveStage(Math.max(0, Math.min(TOTAL - 1, un - 1))); toTitle(); }
+    if (q.get("select") === "1") showStageSelect();
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
