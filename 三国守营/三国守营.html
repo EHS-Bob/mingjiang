@@ -851,8 +851,16 @@
     win: false, embed: false, rank: ""
   };
 
-  const DUR_HERO = 110;
+  const DUR_HERO = 200;          // 走一格所需毫秒（越大越慢）；按摇杆推程再细分快慢
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  /* 摇杆推得远走得快、推得近走得慢，方便窄道里微调；键盘直接按全速 */
+  let stickMag = 0;
+  function heroDur() {
+    if (BOT) return DUR_HERO;
+    const usingKey = keyDir.up || keyDir.down || keyDir.left || keyDir.right;
+    const m = usingKey ? 1 : Math.max(0, Math.min(1, stickMag));
+    return DUR_HERO * (1.45 - 0.45 * m);
+  }
 
   function loadStage(n) {
     S.stage = n;
@@ -973,7 +981,8 @@
     const k = Math.min(1, len / max);
     knobEl.style.transform = "translate(" + (dx / len * k * max).toFixed(1) + "px," +
       (dy / len * k * max).toFixed(1) + "px)";
-    if (len < r.width * 0.13) { setTouchDir(null); return; }   // 中间死区：手指轻放不跑
+    if (len < r.width * 0.13) { stickMag = 0; setTouchDir(null); return; }   // 中间死区：手指轻放不跑
+    stickMag = k;
     let axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
     if (stickAxis === "x" && Math.abs(dy) > Math.abs(dx) * 1.35) axis = "y";
     if (stickAxis === "y" && Math.abs(dx) > Math.abs(dy) * 1.35) axis = "x";
@@ -982,7 +991,7 @@
     else setTouchDir(dy > 0 ? "down" : "up");
   }
   function stickEnd() {
-    stickId = null; stickAxis = "";
+    stickId = null; stickAxis = ""; stickMag = 0;
     stickEl.classList.remove("on");
     knobEl.style.transform = "";
     setTouchDir(null);
@@ -1104,16 +1113,16 @@
 
     const hero = S.hero;
     if (hero.moving) {
-      hero.t += dt / DUR_HERO;
+      hero.t += dt / (hero.dur || DUR_HERO);
       if (hero.t >= 1) { hero.moving = false; hero.t = 0; }
     }
     const want = BOT ? botDir(hero) : currentDir();
     if (BOT) fireHeld = true;
     if (want && want !== hero.dir) {
       hero.dir = want;
-      if (!hero.moving) startMove(hero, want, DUR_HERO);
+      if (!hero.moving) startMove(hero, want, heroDur());
     } else if (want && !hero.moving) {
-      startMove(hero, want, DUR_HERO);
+      startMove(hero, want, heroDur());
     }
 
     // 拾取
