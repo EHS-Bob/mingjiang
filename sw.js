@@ -1,5 +1,5 @@
 /* 名将之路 · 离线缓存 */
-const CACHE = 'mjlz-v5';
+const CACHE = 'mjlz-v6';
 const ASSETS = [
   './',
   './index.html',
