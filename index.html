@@ -1940,6 +1940,44 @@ var GAMES=[
 
 /* 门禁：只存哈希，不存明文；输错 3 次冷却 60 秒，通关记录只留本次会话 */
 var GATE={hash:193487480,tries:0,lockUntil:0,key:'mj_battle_gate'};
+/* 嘉奖单独一道口令：和演武场家长密码分开。
+   孩子就算知道进演武场的密码，也加不了军饷。同样只存哈希、只记本次会话。 */
+var AWARD_GATE={hash:2090299758,tries:0,lockUntil:0,key:'mj_award_gate'};
+function awardGateOK(){
+  try{return sessionStorage.getItem(AWARD_GATE.key)==='1'}catch(e){return false}
+}
+function awardGateHTML(){
+  return sheetHeader('家长口令','嘉奖要单独确认一次')+
+  '<p class="gate-tip">输入嘉奖口令后进入。这道口令和演武场的不一样，只在这次会话里记住，关掉页面就要重输。</p>'+
+  '<input class="gate-inp" id="awardPass" type="password" maxlength="16" placeholder="嘉奖口令" autocomplete="off">'+
+  '<div class="r-actions" style="margin-top:12px">'+
+    '<button class="btn primary full" data-act="award-gate-submit">确认</button>'+
+  '</div>';
+}
+function awardGateSubmit(){
+  var now=Date.now();
+  if(now<AWARD_GATE.lockUntil){
+    toast('先等一下，'+Math.ceil((AWARD_GATE.lockUntil-now)/1000)+' 秒后再试');
+    return;
+  }
+  var inp=document.getElementById('awardPass');
+  var val=inp?(inp.value||''):'';
+  if(hashPass(val)===AWARD_GATE.hash){
+    AWARD_GATE.tries=0;
+    try{sessionStorage.setItem(AWARD_GATE.key,'1')}catch(e){}
+    openSheet(awardHTML());
+    return;
+  }
+  AWARD_GATE.tries++;
+  if(inp)inp.value='';
+  if(AWARD_GATE.tries>=3){
+    AWARD_GATE.tries=0;
+    AWARD_GATE.lockUntil=now+60000;
+    toast('口令不对，锁 1 分钟');
+  }else{
+    toast('口令不对，还能试 '+(3-AWARD_GATE.tries)+' 次');
+  }
+}
 function hashPass(s){
   s=String(s||'').toLowerCase();
   var h=5381;
@@ -2361,7 +2399,12 @@ document.addEventListener('click',function(e){
     return;
   }
   if(act==='gate-submit'){gateSubmit();return;}
-  if(act==='award-open'){openSheet(awardHTML());return;}
+  if(act==='award-open'){
+    if(awardGateOK()){openSheet(awardHTML());}
+    else openSheet(awardGateHTML());
+    return;
+  }
+  if(act==='award-gate-submit'){awardGateSubmit();return;}
   if(act==='award-save'){
     var anEl=document.getElementById('awN'),arEl=document.getElementById('awR');
     var an=Math.round(Number(anEl?(anEl.value||0):0));
