@@ -13,12 +13,32 @@
 
 param(
     [string]$SourcePath = (Join-Path $PSScriptRoot '课后时序.html'),
-    [string]$OutPath    = (Join-Path (Split-Path $PSScriptRoot -Parent) 'index.html')
+    [string]$OutPath    = (Join-Path (Split-Path $PSScriptRoot -Parent) 'index.html'),
+    [switch]$ForceOverwrite
 )
 
 $ErrorActionPreference = 'Stop'
 
 if (-not (Test-Path -LiteralPath $SourcePath)) { throw "source not found: $SourcePath" }
+
+# ── 防误覆盖保护（2026-12-28 加）─────────────────────────────────────────
+# 背景：v5 演武场、虚拟摇杆等改动是直接改在根 index.html 上的，
+# 课后时序.html 已落后（停在 2026-11-30，没有演武场）。
+# 这时若直接跑本脚本，会用旧源覆盖 index.html，把演武场整块抹掉。
+# 因此：源文件比 index.html 旧时，默认拒绝执行。
+# 确认要用旧源覆盖，请显式加 -ForceOverwrite。
+if (-not $ForceOverwrite -and (Test-Path -LiteralPath $OutPath)) {
+    $srcTime = (Get-Item -LiteralPath $SourcePath).LastWriteTime
+    $outTime = (Get-Item -LiteralPath $OutPath).LastWriteTime
+    if ($srcTime -lt $outTime) {
+        throw ("拒绝执行：源文件比 index.html 旧。`n" +
+               "  源    : {0}  ({1})`n" +
+               "  index : {2}  ({3})`n" +
+               "说明：近期的改动是直接改在 index.html 上的，直接构建会把新功能覆盖掉。`n" +
+               "做法：先把 index.html 的改动合并回源文件；确实要用旧源覆盖，加 -ForceOverwrite。") -f `
+               $SourcePath, $srcTime, $OutPath, $outTime
+    }
+}
 
 $s = [IO.File]::ReadAllText($SourcePath, [Text.Encoding]::UTF8)
 

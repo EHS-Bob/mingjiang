@@ -1075,6 +1075,7 @@ function load(){
     coin:typeof pl.coin==='number'?pl.coin:0,
     coinLog:Array.isArray(pl.coinLog)?pl.coinLog:[],
     dailyCoin:pl.dailyCoin||{},
+    awards:Array.isArray(pl.awards)?pl.awards:[],
     gameDay:(pl.gameDay&&typeof pl.gameDay==='object')?pl.gameDay:{d:'',n:0},
     gameLog:Array.isArray(pl.gameLog)?pl.gameLog:[],
     trialsVersion:(Array.isArray(pl.trials)&&pl.trials.length&&typeof pl.trialsVersion!=='number')?1:
@@ -1145,6 +1146,22 @@ function addCoin(n,label,dateKey){
   store.player.coinLog.unshift({label:label,n:give,t:Date.now()});
   if(store.player.coinLog.length>20)store.player.coinLog.length=20;
   return give;
+}
+/* 家长嘉奖：额外奖励军饷。
+   刻意【不写】dailyCoin，所以完全不受每日 60 军饷上限约束；
+   单独记账到 player.awards，孩子能在军帐页和军饷「最近进账」里看到事由。 */
+function grantAward(n,reason){
+  n=Math.round(Number(n)||0);
+  if(!(n>0))return 0;
+  reason=String(reason||'').trim().slice(0,30);
+  store.player.coin=(store.player.coin||0)+n;
+  store.player.awards=store.player.awards||[];
+  store.player.awards.unshift({n:n,reason:reason,t:Date.now(),d:todayStr()});
+  if(store.player.awards.length>50)store.player.awards.length=50;
+  store.player.coinLog=store.player.coinLog||[];
+  store.player.coinLog.unshift({label:'嘉奖 · '+reason,n:n,t:Date.now()});
+  if(store.player.coinLog.length>200)store.player.coinLog.length=200;
+  return n;
 }
 function addXp(amount,label,dateKey,judge){
   if(!(amount>0))return 0;
@@ -1406,14 +1423,16 @@ function trialsHTML(){
       '<div class="tr-act">'+tag+act+'</div></div>';
   }).join('');
   var cl=(store.player.coinLog||[]).slice(0,4).map(function(c){
-    return '<div class="clrow"><span>'+esc(c.label)+'</span><b>+'+c.n+'</b></div>';
+    return '<div class="clrow"><span>'+esc(c.label)+'</span><b'+(c.n<0?' style="color:#a8382b"':'')+'>'+
+      (c.n>0?'+':'')+c.n+'</b></div>';
   }).join('');
   return '<div class="sheet" style="margin-top:14px">'+
     '<div class="weekhead"><h2>军饷 · 换体验</h2><span>现有 '+coin+'</span></div>'+
     rows+
     '<button class="tr-add" data-act="trial-add">＋ 自己再加一条</button>'+
     '<p class="help">战功只用来升等级，<b>永不扣</b>。军饷是能花的钱：够了就点「兑换」，点完立刻扣掉。爸爸真的兑现了，再点「已兑现」。<br>'+
-      '每天最多进 '+COIN.dailyCap+' 军饷；同一科目一天最多计 '+COIN.subjectCap+' 项。</p>'+
+      '每天最多进 '+COIN.dailyCap+' 军饷；同一科目一天最多计 '+COIN.subjectCap+' 项。<br>'+
+      '家长嘉奖不算在 '+COIN.dailyCap+' 里，额外进账。</p>'+
     (cl?'<div class="clbox"><div class="cl-lab">最近进账</div>'+cl+'</div>':'')+
   '</div>';
 }
@@ -1436,6 +1455,18 @@ function armyHTML(){
     });
   }else{
     log='<p class="nodata">还没有战功记录。出征一次就有了。</p>';
+  }
+  var awardCard='';
+  var aws=store.player.awards||[];
+  if(aws.length){
+    awardCard='<div class="sheet" style="margin-top:14px">'+
+      '<div class="weekhead"><h2>家长嘉奖</h2><span>共 '+aws.length+' 笔 · 不占每日上限</span></div>'+
+      aws.slice(0,3).map(function(a){
+        return '<div class="logrow"><div class="l"><b>'+esc(a.reason)+'</b><span>'+esc(a.d||'')+'</span></div>'+
+          '<div class="r">+'+a.n+'</div></div>';
+      }).join('')+
+      '<p class="help">这些是爸爸妈妈额外给的，不算在你每天攒的那 '+COIN.dailyCap+' 里。</p>'+
+    '</div>';
   }
   var alias=store.player.alias?'<span class="hero-alias">自号「'+esc(store.player.alias)+'」</span>':'';
   var oath=store.player.oath?
@@ -1462,6 +1493,7 @@ function armyHTML(){
       '<p class="help">攻不下不掉城，下周继续。一周一次战斗，不天天打仗。</p>'+
     '</div>'+
     trialsHTML()+
+    awardCard+
     '<div class="sheet" style="margin-top:14px">'+
       '<div class="weekhead"><h2>战功明细</h2><span>最近 10 条</span></div>'+log+
     '</div>'+
@@ -1964,6 +1996,21 @@ function gameUsed(){
 function gameOf(id){
   return GAMES.filter(function(g){return g.id===id})[0]||null;
 }
+function awardHTML(){
+  var list=store.player.awards||[];
+  var recent=list.slice(0,5).map(function(a){
+    return '<div class="clrow"><span>'+esc(a.reason)+'</span><b>+'+a.n+'</b></div>';
+  }).join('');
+  return sheetHeader('家长嘉奖','孩子做出特别的事，这里额外给一笔军饷')+
+  '<div class="field"><label>奖多少军饷</label>'+
+    '<input class="inp" id="awN" type="number" min="1" step="10" inputmode="numeric" placeholder="比如 100"></div>'+
+  '<div class="field"><label>因为什么（必填，孩子看得到）</label>'+
+    '<input class="inp" id="awR" maxlength="30" placeholder="比如：数学竞赛一等奖"></div>'+
+  '<button class="btn primary full" data-act="award-save">记下这笔嘉奖</button>'+
+  '<p class="help">嘉奖<b>不占</b>每天 '+COIN.dailyCap+' 军饷的上限，给多少就直接加多少。'+
+    '这笔会出现在孩子的军帐页和军饷「最近进账」里——写清事由，孩子才知道自己为什么被奖。</p>'+
+  (recent?'<div class="clbox"><div class="cl-lab">最近嘉奖</div>'+recent+'</div>':'');
+}
 function battleHTML(){
   var coin=store.player.coin||0;
   var cards='';
@@ -1987,6 +2034,11 @@ function battleHTML(){
       '<span style="font-size:12px;color:var(--ink3)">军饷 <b style="color:var(--ink)">'+coin+'</b></span>'+
     '</div>'+
     (cards||'<p class="help">还没有开放的游戏。</p>')+
+    '<button class="gcard" data-act="award-open" style="margin-top:10px">'+
+      '<span class="gcard-ic">赏</span>'+
+      '<span class="gcard-tx"><b>家长嘉奖</b><span>孩子做出特别的事，额外奖一笔军饷</span></span>'+
+      '<span class="gcard-meta"><em>手动记一笔</em></span>'+
+    '</button>'+
     '<p class="help">军饷在完成任务时攒，进演武场不花钱，只有真的出兵才扣。每天局数上限是给家长留的一个刹车。</p>'+
   '</section>';
 }
@@ -2309,6 +2361,20 @@ document.addEventListener('click',function(e){
     return;
   }
   if(act==='gate-submit'){gateSubmit();return;}
+  if(act==='award-open'){openSheet(awardHTML());return;}
+  if(act==='award-save'){
+    var anEl=document.getElementById('awN'),arEl=document.getElementById('awR');
+    var an=Math.round(Number(anEl?(anEl.value||0):0));
+    var ar=arEl?(arEl.value||'').trim():'';
+    if(!(an>0)){toast('先填一个大于 0 的军饷数');return;}
+    if(an>99999){toast('一次最多 99999，太多了');return;}
+    if(!ar){toast('写一句因为什么，孩子才知道为啥多了这笔');return;}
+    if(!window.confirm('给 '+an+' 军饷，事由「'+ar+'」？'))return;
+    var given=grantAward(an,ar);
+    save();closeSheet();render();
+    toast('已嘉奖 '+given+' 军饷 · '+ar);
+    return;
+  }
   if(act==='battle-back'){ui.page='';render();window.scrollTo({top:0,behavior:'auto'});return;}
   if(act==='play-game'){
     var gid=el.getAttribute('data-id');
@@ -2818,6 +2884,15 @@ function importData(file){
           coin:typeof dp.coin==='number'?dp.coin:Math.floor((dp.xp||0)*COIN.legacyPerXp),
           coinLog:Array.isArray(dp.coinLog)?dp.coinLog:[],
           dailyCoin:dp.dailyCoin||{},
+          awards:(function(){
+            if(!Array.isArray(dp.awards))return [];
+            return dp.awards.slice(0,50).map(function(a){
+              return {n:Math.max(0,Math.min(99999,Math.round(Number(a&&a.n)||0))),
+                      reason:String((a&&a.reason)||'').slice(0,30),
+                      t:Number((a&&a.t))||0,
+                      d:/^\d{4}-\d{2}-\d{2}$/.test(String(a&&a.d))?String(a.d):''};
+            }).filter(function(a){return a.n>0});
+          })(),
           gameDay:(dp.gameDay&&typeof dp.gameDay==='object')?dp.gameDay:{d:'',n:0},
           gameLog:Array.isArray(dp.gameLog)?dp.gameLog:[],
           trials:(function(){
